@@ -1,0 +1,47 @@
+# AGENTS.md
+
+A minimal front-end framework written and maintained by AI agents: signals, Custom Elements in light DOM and
+explicit bindings, with zero runtime dependencies. TypeScript source lives in `src/`; `src/index.ts` is the only
+public entry.
+
+## Commands
+
+Everything runs directly on the Node version pinned in `.node-version`. In this repository that replaces any
+global instruction to run projects through Docker Compose: there are no services here, only a library.
+
+- `npm ci` installs the toolchain.
+- `npm run check` is the only verification command: typecheck, lint, tests in Chromium, size budget and context
+  budget, in that order. It prints one line per step, or the first failure and how to fix it.
+- `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
+- `npm run check:full` also runs the tests in Firefox and WebKit. It is meant for CI.
+
+## Rules
+
+1. Run `npm run check` before every commit. Never commit while it fails, and never use `--no-verify`.
+2. Never make the check pass by weakening it: no disabled lint rule, no loosened type or tsconfig option, no
+   skipped or deleted test, no raised budget. If you are stuck, stop and explain, with the measured number.
+3. No runtime dependencies. A development dependency needs a justification in `docs/spec.md`.
+4. One way to do each thing. Before adding an export, an option or an alternative, stop and ask.
+5. Write the test first. Tests run in a real browser and sit next to the file they test (`foo.test.ts`).
+6. Errors thrown by the framework say, in one line, what was found and how to fix it.
+7. Target Baseline Widely available with no fallback. Anything newer needs feature detection and a fallback of
+   at most 20 lines, never a polyfill (`docs/spec.md`, section 5).
+8. Make small commits, one per step that leaves the check green.
+9. Write code, identifiers, commits and docs in English. Talk to the maintainer in Portuguese.
+10. Every line an agent reads costs tokens: keep code comments, docs and tool output short.
+
+## Budgets
+
+`npm run check` enforces all of them:
+
+- core (`src/index.ts`, bundled, minified, gzip -9): 3000 bytes
+- `docs/api.md`: 150 lines
+- `AGENTS.md`: 60 lines
+- line width in both files: 120 characters
+- the whole check: 10 seconds
+
+## Docs
+
+- `docs/api.md`: the complete API reference. Read it before writing or changing a component.
+- `docs/spec.md`: design rationale and decision record, about 7000 tokens. Open a section only when you need the
+  reason behind a rule; day-to-day work does not need it.

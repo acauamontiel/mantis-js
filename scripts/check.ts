@@ -11,7 +11,10 @@ import { build } from "esbuild";
 const BUDGET = { checkMs: 10_000, coreBytes: 3000, docLineWidth: 120 } as const;
 
 /** Files an agent reads on every task. The width limit keeps the line budget honest. */
-const DOCS = [{ path: "docs/api.md", maxLines: 150 }] as const;
+const DOCS = [
+	{ path: "docs/api.md", maxLines: 150 },
+	{ path: "AGENTS.md", maxLines: 60 },
+] as const;
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
