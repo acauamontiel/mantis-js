@@ -1,7 +1,7 @@
 # Spec
 
-Status: draft, awaiting approval (Phase 1). Nothing here is implemented yet.
-Working name: `mantis`. The name, the package and the repository may change; nothing below depends on them.
+Status: approved on 2026-11-29 with every recommendation in section 6. The foundation (Phase 2) is built; the core
+(Phase 3) is not. Working name: `mantis`. The name, the package and the repository may change; nothing below depends on them.
 
 This file records what we are building, why, and which decisions are still open.
 The day-to-day reference will be `docs/api.md`; agents should not need this file to write components.
@@ -262,7 +262,8 @@ Sum for `check`: about 1.5 s of the 10 s budget. Every tool above ran identicall
 
 ### 4.3 Development dependencies
 
-No runtime dependencies. Eight direct development dependencies, all pinned to exact versions:
+No runtime dependencies. Eight direct development dependencies, all pinned to exact versions. Seven are installed;
+`vite` is declared in Phase 3, together with `npm run demo`:
 
 | Package | Version | Why it is needed |
 |---|---|---|
@@ -279,45 +280,60 @@ That is 57 installed packages plus the host's platform binaries (142 lockfile en
 
 Package manager: npm, the one that ships with the pinned Node, so there is nothing else to install or pin.
 `package-lock.json` is committed, installs use `npm ci`, and `.npmrc` sets `save-exact=true` and `ignore-scripts=true`
-(the whole toolchain was verified to work without install scripts). pnpm would add a second pinned tool to gain strict
+(the whole toolchain works without install scripts). pnpm would add a second pinned tool to gain strict
 `node_modules` and faster installs, neither of which matters at this size.
 
-Node: the version is pinned in `.node-version` (exact) and enforced by `devEngines` in `package.json` (same major, at
-least that version). npm refuses to run any script on another major with `EBADDEVENGINES`; verified on npm 10.9.9.
-Which version to pin is decision D9.
+Node: 22.23.5, pinned in `.node-version` (exact) and enforced by `devEngines` in `package.json` (same major, at least
+that version). npm refuses to run any script on another major with `EBADDEVENGINES`. Bump the three places together:
+`.node-version`, `devEngines` and the image tag in `compose.yaml`.
 
 ### 4.4 `check` and `check:full`
 
 `npm run check` runs `node scripts/check.ts` (Node strips the types; no extra tool). Steps, in this order, stopping at the first failure:
 
-1. Typecheck: `tsc --noEmit` over two projects, browser code (`src/`, `examples/`: DOM lib, no Node types) and tooling (`scripts/`, config files: Node types, no DOM).
-2. Lint: `biome ci`, which also fails on formatting. Warnings are errors.
+1. Typecheck: `tsc` over two projects, the library (`tsconfig.json`: `src/`, DOM lib, no Node types) and the tooling (`scripts/tsconfig.json`: `scripts/` and config files, Node types, no DOM). `examples/` gets its own project in Phase 3.
+2. Lint: `biome ci`, which also fails on formatting. Warnings are errors. Markdown is excluded because the formatter pads tables, which costs tokens.
 3. Tests: `vitest run` on Chromium.
 4. Size budget: esbuild bundles `src/index.ts` (`--bundle --minify --format=esm --target=es2023`), then `gzip -9`. Limit: 3000 bytes. The same step fails if the bundle has any external import or `package.json` has a `dependencies` field.
-5. Context budget: `docs/api.md` has at most 150 lines.
+5. Context budget: `docs/api.md` has at most 150 lines and `AGENTS.md` at most 60, and no line in either is wider than 120 characters, so the line count cannot be gamed.
 
 The script times itself and fails if the whole run took more than 10 s. On success it prints one line per step with its
-time and its measured number; on failure it prints the failing tool's output and exits 1.
+time and its measured number. On failure it prints the failing tool's output without colour codes, cut at 60 lines,
+followed by a one-line hint, and exits 1. `npm run fix` applies formatting and safe lint fixes.
 
 `npm run check:full` is the same script with `--full`: step 3 runs on Chromium, Firefox and WebKit, and the 10 s limit
 is reported but not enforced. It is meant for CI.
 
-Both run directly on the pinned Node, as does `npm run demo`. `AGENTS.md` will state that this replaces the global
+Both run directly on the pinned Node, as will `npm run demo`. `AGENTS.md` states that this replaces the global
 "always through Docker Compose" instruction for this repository.
 
-A Claude Code `Stop` hook will run `npm run check` at the end of each task and hand failures back to the agent. Its
-exact format is taken from the current hooks documentation in Phase 2.
+A Claude Code `Stop` hook (`.claude/settings.json`, `scripts/stop-hook.ts`) runs `npm run check` when a task ends. A
+passing check prints nothing. A failing check blocks the stop and returns its output to the agent once; if it still
+fails on the next stop, the agent may stop and explain, and the user sees a warning.
 
 TypeScript flags beyond the three required ones: `noImplicitOverride`, `noFallthroughCasesInSwitch`,
-`noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`, `erasableSyntaxOnly` (no enums, namespaces or parameter
-properties: the source stays JavaScript plus types) and `isolatedDeclarations` (every export carries an explicit type).
-All were verified to work together on `tsc` 7.0.2.
+`verbatimModuleSyntax`, `erasableSyntaxOnly` (no enums, namespaces or parameter properties: the source stays JavaScript
+plus types) and, in `src/` only, `isolatedDeclarations` (every export carries an explicit type). Two changes from the
+draft: `noPropertyAccessFromIndexSignature` was dropped because it demands `env["X"]` while Biome's recommended
+`useLiteralKeys` demands `env.X`; and `isolatedDeclarations` does not apply to components, where it would force an
+annotation on every `static observedAttributes`.
 
 Lint rules: Biome's `recommended` set, plus `noShadow`, `noParameterAssign`, `useAwait`, `noImportCycles`,
 `noDefaultExport` (config files excepted, because the tools require a default export) and `noConsole` in `src/`.
-No nursery rules. This list is fixed at approval; later changes may only add rules.
+No nursery rules. This list is fixed; later changes may only add rules. Lines are 120 columns wide.
 
-### 4.5 Layout
+### 4.5 Token measurements
+
+Taken on 2026-11-29 with a local tokenizer as a proxy, so only the ratios matter.
+
+- The same three files cost 784 tokens as plain JavaScript, 903 as TypeScript (+15%) and 1050 as JavaScript with JSDoc
+  types (+34%). Component code costs 2% to 9% more in TypeScript; the generic core costs 29% more.
+- The emitted code is byte-identical in the three cases: types cost nothing at run time.
+- One bug costs 28 tokens when `tsc` reports it and about 375 when only a browser test does.
+- A lint failure printed with colour codes cost 4119 tokens; the same text without them, 271.
+- Formatting at 120 columns instead of 80 costs 4.6% fewer tokens.
+
+### 4.6 Layout
 
 ```
 src/index.ts            the only entry; re-exports the public API
@@ -326,9 +342,9 @@ src/component.ts        Component, ref, refs
 src/bindings.ts         bindText, bindAttr, bindClass, bindEvent, bindList
 src/*.test.ts           tests sit next to the file they test
 examples/tabs/          tabs.ts, index.html (the demo page), tabs.test.ts
-scripts/check.ts
+scripts/check.ts, scripts/stop-hook.ts
 docs/spec.md, docs/api.md
-AGENTS.md, CLAUDE.md
+AGENTS.md, CLAUDE.md, .claude/settings.json, compose.yaml
 ```
 
 The tabs tests mount the markup of `examples/tabs/index.html`, so the demo page is what gets tested and cannot drift.
@@ -355,10 +371,9 @@ with private fields, `classList`, `CustomEvent`, ARIA attribute reflection (sinc
 | Customized built-ins (`is=""`) | Limited: no Safari | Never | None possible |
 | Top-level `await`, import attributes, `Set` methods, iterator helpers | Newly available | Not used | Not needed |
 
-## 6. Open decisions
+## 6. Decisions
 
-Each row gives my recommendation and what the alternative would cost. Anything stated elsewhere in this spec without
-a row here is a default I will follow unless you object.
+Every recommendation below was approved on 2026-11-29. Each row keeps what the alternative would have cost.
 
 API
 
@@ -381,7 +396,7 @@ Toolchain
 | D10 | Test runner | Vitest browser mode. | Playwright Test: 0.3 s faster, but tests run in Node and reach the page through `evaluate`, which is awkward for signal unit tests, and we would own the TypeScript serving. Hand-rolled runner: 0.8 s faster, and about 150 lines of test framework to maintain with no reporter, watch mode or filtering. |
 | D11 | Lint | Biome. | ESLint with typescript-eslint: the richest type-aware rules, but 96 more packages, 1.0 s, and it requires staying on TypeScript 6 until it supports 7. |
 | D12 | Playwright version | 1.63.0, matching the Chromium pre-installed in the image. | Latest (1.65.1): a Chromium download in every session (allowed by the network, a few seconds). |
-| D13 | Optional `compose.yaml` | Add it in Phase 2 with one service that runs `npm ci && npm run check:full` in `mcr.microsoft.com/playwright:v1.63.0-noble`. No ports, no `brain` network. It only wraps the same command, and it is the cheapest way to get WebKit's system libraries everywhere. I will first verify the image's Node against the pin; if they differ, a three-line Dockerfile replaces the image. | No compose: `check:full` needs `playwright install --with-deps firefox webkit` on every machine (25 s per session in this image, with root and apt). |
+| D13 | Optional `compose.yaml` | One service that only wraps `npm run check:full`. No ports, no `brain` network. As built: the official Playwright image ships Node 24, not the pin, so the service uses `node:22.23.5-bookworm` and installs the browsers and their system libraries at start. Measured 57 s on the first run and 39 s afterwards. A Dockerfile that bakes them in would be faster but could not be built in the agent session without proxy-specific lines. | No compose: `check:full` needs `playwright install --with-deps firefox webkit` on every machine (25 s per session in this image, with root and apt). |
 | D14 | CI workflow | Not in any phase yet. Add it after Phase 3, as its own step. | Now: Actions runs on every push of this branch before there is anything to protect. |
 | D15 | Budget definitions | 3 kB is 3000 bytes of `gzip -9` over the esbuild bundle of everything `src/index.ts` exports, error messages included. `check` time is wall-clock for the whole command. I also suggest capping `AGENTS.md` at 60 lines. | 3072 bytes, or measuring signals alone: a looser number that no longer describes what a page downloads. |
 
@@ -391,9 +406,9 @@ report the number and stop, as agreed.
 
 ## 7. Delivery
 
-Phase 2, one commit per step, each leaving `check` green: remove legacy; `package.json`, Node pin and lockfile;
-`tsconfig`; Biome; Vitest with one smoke test in a real browser; `scripts/check.ts` with all five steps and the time
-budget; `AGENTS.md` and `CLAUDE.md`; the `Stop` hook; `compose.yaml` if D13 is approved.
+Phase 2 (done), one commit per step, each leaving `check` green: remove legacy; the `check` command with typecheck;
+lint; tests in a real browser; size budget; context budget; `AGENTS.md` and `CLAUDE.md`; the `Stop` hook;
+`compose.yaml`. Measured on the empty project: `check` 1.6 s, core 20 bytes, `AGENTS.md` 50 lines.
 
 Phase 3, tests first: signals (R1 to R9); component and refs (R10 to R14); bindings (R15 to R19); tabs with keyboard
 tests and the demo page; `docs/api.md`.

@@ -46,5 +46,5 @@ global instruction to run projects through Docker Compose: there are no services
 ## Docs
 
 - `docs/api.md`: the complete API reference. Read it before writing or changing a component.
-- `docs/spec.md`: design rationale and decision record, about 7000 tokens. Open a section only when you need the
+- `docs/spec.md`: design rationale and decision record, about 7500 tokens. Open a section only when you need the
   reason behind a rule; day-to-day work does not need it.
