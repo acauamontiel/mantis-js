@@ -26,6 +26,7 @@ global instruction to run projects through Docker Compose: there are no services
 3. No runtime dependencies. A development dependency needs a justification in `docs/spec.md`.
 4. One way to do each thing. Before adding an export, an option or an alternative, stop and ask.
 5. Write the test first. Tests run in a real browser and sit next to the file they test (`foo.test.ts`).
+   Focus the starting element explicitly before sending keys: the first Tab of a fresh page differs by engine.
 6. Errors thrown by the framework say, in one line, what was found and how to fix it.
 7. Target Baseline Widely available with no fallback. Anything newer needs feature detection and a fallback of
    at most 20 lines, never a polyfill (`docs/spec.md`, section 5).
