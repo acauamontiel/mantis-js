@@ -24,6 +24,9 @@
 				"noImportCycles": "error",
 				"noShadow": "error",
 				"useAwait": "error"
+			},
+			"correctness": {
+				"noUndeclaredVariables": "error"
 			}
 		}
 	},
@@ -39,7 +42,7 @@
 			}
 		},
 		{
-			"includes": ["*.config.ts"],
+			"includes": ["*.config.js"],
 			"linter": {
 				"rules": {
 					"style": {

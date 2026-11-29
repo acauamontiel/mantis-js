@@ -1,5 +1,5 @@
 // The single verification command: runs every step in order and stops at the first failure.
-// Usage: node scripts/check.ts [--full]
+// Usage: node scripts/check.js [--full]
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -7,39 +7,24 @@ import { stripVTControlCharacters } from "node:util";
 import { gzipSync } from "node:zlib";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
-const BUDGET = { checkMs: 10_000, coreBytes: 3000, docLineWidth: 120 } as const;
+const BUDGET = { checkMs: 10_000, coreBytes: 3000, docLineWidth: 120 };
 
 /** Files an agent reads on every task. The width limit keeps the line budget honest. */
 const DOCS = [
 	{ path: "docs/api.md", maxLines: 150 },
 	{ path: "AGENTS.md", maxLines: 60 },
-] as const;
+];
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
-
-const TS_PROJECTS = ["tsconfig.json", "scripts/tsconfig.json"] as const;
-
-interface Outcome {
-	ok: boolean;
-	/** Shown next to a passing step. */
-	detail: string;
-	/** Tool output, shown when the step fails. */
-	output: string;
-	/** What to do about a failure. */
-	hint: string;
-}
-
-interface Step {
-	name: string;
-	run: () => Outcome | Promise<Outcome>;
-}
 
 const full = process.argv.includes("--full");
 const BROWSERS = full ? ["chromium", "firefox", "webkit"] : ["chromium"];
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
-function exec(command: string, args: readonly string[]): { ok: boolean; output: string } {
+// Every step returns { ok, detail, output, hint }: `detail` is printed when it passes, `output` and `hint` when it fails.
+
+function exec(command, args) {
 	const result = spawnSync(command, args, { encoding: "utf8" });
 	if (result.error)
 		return { ok: false, output: `Cannot run ${command}: ${result.error.message}. Run \`npm ci\` first.` };
@@ -47,21 +32,7 @@ function exec(command: string, args: readonly string[]): { ok: boolean; output: 
 	return { ok: result.status === 0, output: stripVTControlCharacters(`${result.stdout}${result.stderr}`).trim() };
 }
 
-function typecheck(): Outcome {
-	const failures = new Set<string>();
-	for (const project of TS_PROJECTS) {
-		const result = exec("node_modules/.bin/tsc", ["-p", project]);
-		if (!result.ok) failures.add(result.output);
-	}
-	return {
-		ok: failures.size === 0,
-		detail: `${TS_PROJECTS.length} projects`,
-		output: [...failures].join("\n"),
-		hint: "Fix the type errors. Never loosen a type or a tsconfig option to pass.",
-	};
-}
-
-function lint(): Outcome {
+function lint() {
 	// `ci` never writes. It checks lint rules and formatting; warnings fail, informational notes stay hidden.
 	const result = exec("node_modules/.bin/biome", [
 		"ci",
@@ -77,7 +48,7 @@ function lint(): Outcome {
 	};
 }
 
-function test(): Outcome {
+function test() {
 	const result = exec("node_modules/.bin/vitest", ["run", ...BROWSERS.map((browser) => `--project=${browser}`)]);
 	return {
 		ok: result.ok,
@@ -87,10 +58,10 @@ function test(): Outcome {
 	};
 }
 
-async function size(): Promise<Outcome> {
+async function size() {
 	const { build } = await import("esbuild");
 	const result = await build({
-		entryPoints: ["src/index.ts"],
+		entryPoints: ["src/index.js"],
 		bundle: true,
 		minify: true,
 		format: "esm",
@@ -104,9 +75,9 @@ async function size(): Promise<Outcome> {
 	const external = Object.values(result.metafile.outputs).flatMap((output) =>
 		output.imports.map((entry) => entry.path),
 	);
-	const manifest = JSON.parse(readFileSync("package.json", "utf8")) as { dependencies?: unknown };
+	const manifest = JSON.parse(readFileSync("package.json", "utf8"));
 
-	const problems: string[] = [];
+	const problems = [];
 	if (bytes > BUDGET.coreBytes) problems.push(`The core is ${bytes} bytes; the budget is ${BUDGET.coreBytes}.`);
 	if (external.length > 0) problems.push(`src/ imports packages: ${external.join(", ")}.`);
 	if (manifest.dependencies !== undefined) problems.push('package.json has a "dependencies" field.');
@@ -118,9 +89,9 @@ async function size(): Promise<Outcome> {
 	};
 }
 
-function context(): Outcome {
-	const problems: string[] = [];
-	const details: string[] = [];
+function context() {
+	const problems = [];
+	const details = [];
 	for (const doc of DOCS) {
 		if (!existsSync(doc.path)) {
 			problems.push(`${doc.path} is missing.`);
@@ -141,26 +112,25 @@ function context(): Outcome {
 	};
 }
 
-const steps: readonly Step[] = [
-	{ name: "typecheck", run: typecheck },
+const steps = [
 	{ name: "lint", run: lint },
 	{ name: "test", run: test },
 	{ name: "size", run: size },
 	{ name: "context", run: context },
 ];
 
-function report(name: string, status: string, ms: number, detail: string): void {
+function report(name, status, ms, detail) {
 	console.log(`${name.padEnd(10)}${status.padEnd(6)}${(ms / 1000).toFixed(2).padStart(5)}s  ${detail}`.trimEnd());
 }
 
-function reportFailure(outcome: Outcome): void {
+function reportFailure(outcome) {
 	const lines = outcome.output.split("\n");
 	console.log(lines.slice(0, MAX_FAILURE_LINES).join("\n"));
 	if (lines.length > MAX_FAILURE_LINES) console.log(`... ${lines.length - MAX_FAILURE_LINES} more lines not shown`);
 	console.log(`Fix: ${outcome.hint}`);
 }
 
-async function main(): Promise<number> {
+async function main() {
 	const started = performance.now();
 	for (const step of steps) {
 		const stepStarted = performance.now();

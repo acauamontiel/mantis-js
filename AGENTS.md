@@ -1,8 +1,8 @@
 # AGENTS.md
 
 A minimal front-end framework written and maintained by AI agents: signals, Custom Elements in light DOM and
-explicit bindings, with zero runtime dependencies. TypeScript source lives in `src/`; `src/index.ts` is the only
-public entry.
+explicit bindings, with zero runtime dependencies. The source is plain JavaScript (ES modules) in `src/`: no
+TypeScript and no build step, the browser runs the files as written. `src/index.js` is the only public entry.
 
 ## Commands
 
@@ -10,8 +10,8 @@ Everything runs directly on the Node version pinned in `.node-version`. In this 
 global instruction to run projects through Docker Compose: there are no services here, only a library.
 
 - `npm ci` installs the toolchain.
-- `npm run check` is the only verification command: typecheck, lint, tests in Chromium, size budget and context
-  budget, in that order. It prints one line per step, or the first failure and how to fix it.
+- `npm run check` is the only verification command: lint, tests in Chromium, size budget and context budget, in
+  that order. It prints one line per step, or the first failure and how to fix it.
 - `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
 - `npm run check:full` also runs the tests in Firefox and WebKit. It is meant for CI. `docker compose run --rm
   check` runs it in a container that brings the system libraries those browsers need.
@@ -21,11 +21,12 @@ global instruction to run projects through Docker Compose: there are no services
 ## Rules
 
 1. Run `npm run check` before every commit. Never commit while it fails, and never use `--no-verify`.
-2. Never make the check pass by weakening it: no disabled lint rule, no loosened type or tsconfig option, no
-   skipped or deleted test, no raised budget. If you are stuck, stop and explain, with the measured number.
+2. Never make the check pass by weakening it: no disabled lint rule, no skipped or deleted test, no raised
+   budget. If you are stuck, stop and explain, with the measured number.
 3. No runtime dependencies. A development dependency needs a justification in `docs/spec.md`.
 4. One way to do each thing. Before adding an export, an option or an alternative, stop and ask.
-5. Write the test first. Tests run in a real browser and sit next to the file they test (`foo.test.ts`).
+5. Write the test first. There is no type checker, so a behaviour without a test is unverified. Tests run in a
+   real browser and sit next to the file they test (`foo.test.js`).
    Focus the starting element explicitly before sending keys: the first Tab of a fresh page differs by engine.
 6. Errors thrown by the framework say, in one line, what was found and how to fix it.
 7. Target Baseline Widely available with no fallback. Anything newer needs feature detection and a fallback of
@@ -38,7 +39,7 @@ global instruction to run projects through Docker Compose: there are no services
 
 `npm run check` enforces all of them:
 
-- core (`src/index.ts`, bundled, minified, gzip -9): 3000 bytes
+- core (`src/index.js`, bundled, minified, gzip -9): 3000 bytes
 - `docs/api.md`: 150 lines
 - `AGENTS.md`: 60 lines
 - line width in both files: 120 characters

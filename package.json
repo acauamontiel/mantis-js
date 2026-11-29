@@ -11,8 +11,8 @@
 	},
 	"type": "module",
 	"scripts": {
-		"check": "node scripts/check.ts",
-		"check:full": "node scripts/check.ts --full",
+		"check": "node scripts/check.js",
+		"check:full": "node scripts/check.js --full",
 		"fix": "biome check --write"
 	},
 	"devEngines": {
@@ -24,11 +24,9 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
-		"@types/node": "22.20.7",
 		"@vitest/browser-playwright": "5.1.2",
 		"esbuild": "0.28.2",
 		"playwright": "1.63.0",
-		"typescript": "7.0.2",
 		"vitest": "5.1.2"
 	}
 }

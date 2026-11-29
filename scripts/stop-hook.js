@@ -4,9 +4,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-function alreadyContinuing(): boolean {
+function alreadyContinuing() {
 	try {
-		return (JSON.parse(readFileSync(0, "utf8")) as { stop_hook_active?: unknown }).stop_hook_active === true;
+		return JSON.parse(readFileSync(0, "utf8")).stop_hook_active === true;
 	} catch {
 		return false;
 	}
@@ -21,7 +21,9 @@ if (check.status !== 0) {
 	if (alreadyContinuing()) {
 		// The agent has had its attempt. Let it stop and explain instead of looping, and tell the user why.
 		console.log(
-			JSON.stringify({ systemMessage: "npm run check is still failing. Nothing may be committed until it passes." }),
+			JSON.stringify({
+				systemMessage: "npm run check is still failing. Nothing may be committed until it passes.",
+			}),
 		);
 	} else {
 		console.error(`${check.stdout}${check.stderr}`.trim() || `Cannot run npm: ${check.error?.message}`);
