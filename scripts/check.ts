@@ -1,11 +1,14 @@
 // The single verification command: runs every step in order and stops at the first failure.
 // Usage: node scripts/check.ts [--full]
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { gzipSync } from "node:zlib";
+import { build } from "esbuild";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
-const BUDGET = { checkMs: 10_000 } as const;
+const BUDGET = { checkMs: 10_000, coreBytes: 3000 } as const;
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
@@ -77,10 +80,41 @@ function test(): Outcome {
 	};
 }
 
+async function size(): Promise<Outcome> {
+	const result = await build({
+		entryPoints: ["src/index.ts"],
+		bundle: true,
+		minify: true,
+		format: "esm",
+		target: "es2023",
+		packages: "external",
+		metafile: true,
+		write: false,
+		logLevel: "silent",
+	});
+	const bytes = gzipSync(result.outputFiles[0]?.contents ?? "", { level: 9 }).length;
+	const external = Object.values(result.metafile.outputs).flatMap((output) =>
+		output.imports.map((entry) => entry.path),
+	);
+	const manifest = JSON.parse(readFileSync("package.json", "utf8")) as { dependencies?: unknown };
+
+	const problems: string[] = [];
+	if (bytes > BUDGET.coreBytes) problems.push(`The core is ${bytes} bytes; the budget is ${BUDGET.coreBytes}.`);
+	if (external.length > 0) problems.push(`src/ imports packages: ${external.join(", ")}.`);
+	if (manifest.dependencies !== undefined) problems.push('package.json has a "dependencies" field.');
+	return {
+		ok: problems.length === 0,
+		detail: `${bytes} of ${BUDGET.coreBytes} bytes (minified, gzip -9)`,
+		output: problems.join("\n"),
+		hint: "The core has no runtime dependencies and a fixed size budget. Never raise it; report the measured size instead.",
+	};
+}
+
 const steps: readonly Step[] = [
 	{ name: "typecheck", run: typecheck },
 	{ name: "lint", run: lint },
 	{ name: "test", run: test },
+	{ name: "size", run: size },
 ];
 
 function report(name: string, status: string, ms: number, detail: string): void {
