@@ -5,7 +5,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { gzipSync } from "node:zlib";
-import { build } from "esbuild";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
 const BUDGET = { checkMs: 10_000, coreBytes: 3000, docLineWidth: 120 } as const;
@@ -42,20 +41,22 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 function exec(command: string, args: readonly string[]): { ok: boolean; output: string } {
 	const result = spawnSync(command, args, { encoding: "utf8" });
+	if (result.error)
+		return { ok: false, output: `Cannot run ${command}: ${result.error.message}. Run \`npm ci\` first.` };
 	// Colour codes cost far more tokens than the text they decorate, and some tools emit them even into a pipe.
 	return { ok: result.status === 0, output: stripVTControlCharacters(`${result.stdout}${result.stderr}`).trim() };
 }
 
 function typecheck(): Outcome {
-	const failures: string[] = [];
+	const failures = new Set<string>();
 	for (const project of TS_PROJECTS) {
 		const result = exec("node_modules/.bin/tsc", ["-p", project]);
-		if (!result.ok) failures.push(result.output);
+		if (!result.ok) failures.add(result.output);
 	}
 	return {
-		ok: failures.length === 0,
+		ok: failures.size === 0,
 		detail: `${TS_PROJECTS.length} projects`,
-		output: failures.join("\n"),
+		output: [...failures].join("\n"),
 		hint: "Fix the type errors. Never loosen a type or a tsconfig option to pass.",
 	};
 }
@@ -87,6 +88,7 @@ function test(): Outcome {
 }
 
 async function size(): Promise<Outcome> {
+	const { build } = await import("esbuild");
 	const result = await build({
 		entryPoints: ["src/index.ts"],
 		bundle: true,

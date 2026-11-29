@@ -14,6 +14,8 @@ global instruction to run projects through Docker Compose: there are no services
   budget, in that order. It prints one line per step, or the first failure and how to fix it.
 - `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
 - `npm run check:full` also runs the tests in Firefox and WebKit. It is meant for CI.
+- A Claude Code `Stop` hook (`.claude/settings.json`) runs the check when a task ends and hands a failure back
+  to the agent once. If it still fails, stop and explain.
 
 ## Rules
 

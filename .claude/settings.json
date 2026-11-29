@@ -1,0 +1,16 @@
+{
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$CLAUDE_PROJECT_DIR/scripts/stop-hook.ts\"",
+						"timeout": 60,
+						"statusMessage": "Running npm run check"
+					}
+				]
+			}
+		]
+	}
+}
