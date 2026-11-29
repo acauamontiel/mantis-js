@@ -32,8 +32,14 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 function exec(command: string, args: readonly string[]): { ok: boolean; output: string } {
 	// Colour codes cost far more tokens than the text they decorate, so every tool runs without them.
 	const { FORCE_COLOR: _forced, ...inherited } = process.env;
-	const result = spawnSync(command, args, { encoding: "utf8", env: { ...inherited, NO_COLOR: "1" } });
-	return { ok: result.status === 0, output: `${result.stdout}${result.stderr}`.trim() };
+	const result = spawnSync(command, args, {
+		encoding: "utf8",
+		env: { ...inherited, NO_COLOR: "1" },
+	});
+	return {
+		ok: result.status === 0,
+		output: `${result.stdout}${result.stderr}`.trim(),
+	};
 }
 
 function typecheck(): Outcome {
@@ -50,7 +56,27 @@ function typecheck(): Outcome {
 	};
 }
 
-const steps: readonly Step[] = [{ name: "typecheck", run: typecheck }];
+function lint(): Outcome {
+	// `ci` never writes. It checks lint rules and formatting; warnings fail, informational notes stay hidden.
+	const result = exec("node_modules/.bin/biome", [
+		"ci",
+		"--colors=off",
+		"--error-on-warnings",
+		"--diagnostic-level=warn",
+		"--max-diagnostics=5",
+	]);
+	return {
+		ok: result.ok,
+		detail: `${/Checked (\d+) files?/.exec(result.output)?.[1] ?? "?"} files`,
+		output: result.output,
+		hint: "`npm run fix` applies formatting and safe fixes; fix the rest by hand. Never disable a rule.",
+	};
+}
+
+const steps: readonly Step[] = [
+	{ name: "typecheck", run: typecheck },
+	{ name: "lint", run: lint },
+];
 
 function report(name: string, status: string, ms: number, detail: string): void {
 	console.log(`${name.padEnd(10)}${status.padEnd(6)}${(ms / 1000).toFixed(2).padStart(5)}s  ${detail}`.trimEnd());
@@ -78,8 +104,14 @@ async function main(): Promise<number> {
 	}
 	const total = performance.now() - started;
 	const overBudget = !full && total > BUDGET.checkMs;
-	report("check", overBudget ? "FAIL" : "ok", total, `budget ${BUDGET.checkMs / 1000}s${full ? ", not enforced with --full" : ""}`);
-	if (overBudget) console.log("Fix: find the slow step above. Never raise the time budget; report the measured time instead.");
+	report(
+		"check",
+		overBudget ? "FAIL" : "ok",
+		total,
+		`budget ${BUDGET.checkMs / 1000}s${full ? ", not enforced with --full" : ""}`,
+	);
+	if (overBudget)
+		console.log("Fix: find the slow step above. Never raise the time budget; report the measured time instead.");
 	return overBudget ? 1 : 0;
 }
 
