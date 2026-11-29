@@ -51,5 +51,5 @@ back to the agent once. If it still fails, stop and explain.
 ## Docs
 
 - `docs/api.md`: the complete API reference. Read it before writing or changing a component.
-- `docs/spec.md`: design rationale and decision record, about 7500 tokens. Open a section only when you need the
+- `docs/spec.md`: design rationale and decision record, about 6500 tokens. Open a section only when you need the
   reason behind a rule; day-to-day work does not need it.
