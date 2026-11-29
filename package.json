@@ -9,5 +9,19 @@
 		"type": "git",
 		"url": "git+https://github.com/acauamontiel/mantis-js.git"
 	},
-	"type": "module"
+	"type": "module",
+	"scripts": {
+		"check": "node scripts/check.ts"
+	},
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": ">=22.23.5 <23",
+			"onFail": "error"
+		}
+	},
+	"devDependencies": {
+		"@types/node": "22.20.7",
+		"typescript": "7.0.2"
+	}
 }

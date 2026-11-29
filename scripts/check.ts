@@ -1,0 +1,86 @@
+// The single verification command: runs every step in order and stops at the first failure.
+// Usage: node scripts/check.ts [--full]
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+/** Limits enforced by this script. They change only with the maintainer's approval. */
+const BUDGET = { checkMs: 10_000 } as const;
+
+/** Failure output is cut here so one broken step cannot flood the reader's context. */
+const MAX_FAILURE_LINES = 60;
+
+const TS_PROJECTS = ["tsconfig.json", "scripts/tsconfig.json"] as const;
+
+interface Outcome {
+	ok: boolean;
+	/** Shown next to a passing step. */
+	detail: string;
+	/** Tool output, shown when the step fails. */
+	output: string;
+	/** What to do about a failure. */
+	hint: string;
+}
+
+interface Step {
+	name: string;
+	run: () => Outcome | Promise<Outcome>;
+}
+
+const full = process.argv.includes("--full");
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
+
+function exec(command: string, args: readonly string[]): { ok: boolean; output: string } {
+	// Colour codes cost far more tokens than the text they decorate, so every tool runs without them.
+	const { FORCE_COLOR: _forced, ...inherited } = process.env;
+	const result = spawnSync(command, args, { encoding: "utf8", env: { ...inherited, NO_COLOR: "1" } });
+	return { ok: result.status === 0, output: `${result.stdout}${result.stderr}`.trim() };
+}
+
+function typecheck(): Outcome {
+	const failures: string[] = [];
+	for (const project of TS_PROJECTS) {
+		const result = exec("node_modules/.bin/tsc", ["-p", project]);
+		if (!result.ok) failures.push(result.output);
+	}
+	return {
+		ok: failures.length === 0,
+		detail: `${TS_PROJECTS.length} projects`,
+		output: failures.join("\n"),
+		hint: "Fix the type errors. Never loosen a type or a tsconfig option to pass.",
+	};
+}
+
+const steps: readonly Step[] = [{ name: "typecheck", run: typecheck }];
+
+function report(name: string, status: string, ms: number, detail: string): void {
+	console.log(`${name.padEnd(10)}${status.padEnd(6)}${(ms / 1000).toFixed(2).padStart(5)}s  ${detail}`.trimEnd());
+}
+
+function reportFailure(outcome: Outcome): void {
+	const lines = outcome.output.split("\n");
+	console.log(lines.slice(0, MAX_FAILURE_LINES).join("\n"));
+	if (lines.length > MAX_FAILURE_LINES) console.log(`... ${lines.length - MAX_FAILURE_LINES} more lines not shown`);
+	console.log(`Fix: ${outcome.hint}`);
+}
+
+async function main(): Promise<number> {
+	const started = performance.now();
+	for (const step of steps) {
+		const stepStarted = performance.now();
+		const outcome = await step.run();
+		const elapsed = performance.now() - stepStarted;
+		if (!outcome.ok) {
+			report(step.name, "FAIL", elapsed, "");
+			reportFailure(outcome);
+			return 1;
+		}
+		report(step.name, "ok", elapsed, outcome.detail);
+	}
+	const total = performance.now() - started;
+	const overBudget = !full && total > BUDGET.checkMs;
+	report("check", overBudget ? "FAIL" : "ok", total, `budget ${BUDGET.checkMs / 1000}s${full ? ", not enforced with --full" : ""}`);
+	if (overBudget) console.log("Fix: find the slow step above. Never raise the time budget; report the measured time instead.");
+	return overBudget ? 1 : 0;
+}
+
+process.exitCode = await main();
