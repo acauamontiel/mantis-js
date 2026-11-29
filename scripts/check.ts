@@ -1,14 +1,17 @@
 // The single verification command: runs every step in order and stops at the first failure.
 // Usage: node scripts/check.ts [--full]
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
-const BUDGET = { checkMs: 10_000, coreBytes: 3000 } as const;
+const BUDGET = { checkMs: 10_000, coreBytes: 3000, docLineWidth: 120 } as const;
+
+/** Files an agent reads on every task. The width limit keeps the line budget honest. */
+const DOCS = [{ path: "docs/api.md", maxLines: 150 }] as const;
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
@@ -110,11 +113,35 @@ async function size(): Promise<Outcome> {
 	};
 }
 
+function context(): Outcome {
+	const problems: string[] = [];
+	const details: string[] = [];
+	for (const doc of DOCS) {
+		if (!existsSync(doc.path)) {
+			problems.push(`${doc.path} is missing.`);
+			continue;
+		}
+		const lines = readFileSync(doc.path, "utf8").trimEnd().split("\n");
+		const wide = lines.findIndex((line) => line.length > BUDGET.docLineWidth);
+		if (lines.length > doc.maxLines)
+			problems.push(`${doc.path} has ${lines.length} lines; the budget is ${doc.maxLines}.`);
+		if (wide !== -1) problems.push(`${doc.path}:${wide + 1} is wider than ${BUDGET.docLineWidth} characters.`);
+		details.push(`${doc.path} ${lines.length} of ${doc.maxLines} lines`);
+	}
+	return {
+		ok: problems.length === 0,
+		detail: details.join(", "),
+		output: problems.join("\n"),
+		hint: "These files are read on every task, so every line costs tokens. Shorten the text. Never raise a budget; report the measured number instead.",
+	};
+}
+
 const steps: readonly Step[] = [
 	{ name: "typecheck", run: typecheck },
 	{ name: "lint", run: lint },
 	{ name: "test", run: test },
 	{ name: "size", run: size },
+	{ name: "context", run: context },
 ];
 
 function report(name: string, status: string, ms: number, detail: string): void {
