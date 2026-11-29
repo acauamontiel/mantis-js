@@ -2,6 +2,7 @@
 // Usage: node scripts/check.ts [--full]
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
 const BUDGET = { checkMs: 10_000 } as const;
@@ -27,19 +28,13 @@ interface Step {
 }
 
 const full = process.argv.includes("--full");
+const BROWSERS = full ? ["chromium", "firefox", "webkit"] : ["chromium"];
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 function exec(command: string, args: readonly string[]): { ok: boolean; output: string } {
-	// Colour codes cost far more tokens than the text they decorate, so every tool runs without them.
-	const { FORCE_COLOR: _forced, ...inherited } = process.env;
-	const result = spawnSync(command, args, {
-		encoding: "utf8",
-		env: { ...inherited, NO_COLOR: "1" },
-	});
-	return {
-		ok: result.status === 0,
-		output: `${result.stdout}${result.stderr}`.trim(),
-	};
+	const result = spawnSync(command, args, { encoding: "utf8" });
+	// Colour codes cost far more tokens than the text they decorate, and some tools emit them even into a pipe.
+	return { ok: result.status === 0, output: stripVTControlCharacters(`${result.stdout}${result.stderr}`).trim() };
 }
 
 function typecheck(): Outcome {
@@ -60,7 +55,6 @@ function lint(): Outcome {
 	// `ci` never writes. It checks lint rules and formatting; warnings fail, informational notes stay hidden.
 	const result = exec("node_modules/.bin/biome", [
 		"ci",
-		"--colors=off",
 		"--error-on-warnings",
 		"--diagnostic-level=warn",
 		"--max-diagnostics=5",
@@ -73,9 +67,20 @@ function lint(): Outcome {
 	};
 }
 
+function test(): Outcome {
+	const result = exec("node_modules/.bin/vitest", ["run", ...BROWSERS.map((browser) => `--project=${browser}`)]);
+	return {
+		ok: result.ok,
+		detail: `${/Tests\s+(\d+) passed/.exec(result.output)?.[1] ?? "?"} passed on ${BROWSERS.join(", ")}`,
+		output: result.output,
+		hint: "Fix the code or the test. Never skip, weaken or delete a test to pass. A missing browser is installed with `npx playwright install`.",
+	};
+}
+
 const steps: readonly Step[] = [
 	{ name: "typecheck", run: typecheck },
 	{ name: "lint", run: lint },
+	{ name: "test", run: test },
 ];
 
 function report(name: string, status: string, ms: number, detail: string): void {
