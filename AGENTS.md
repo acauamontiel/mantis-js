@@ -6,17 +6,20 @@ TypeScript and no build step, the browser runs the files as written. `src/index.
 
 ## Commands
 
-Everything runs directly on the Node version pinned in `.node-version`. In this repository that replaces any
-global instruction to run projects through Docker Compose: there are no services here, only a library.
+Develop in Docker: the `dev` container has the pinned Node and the three browser engines. Start it once, then
+prefix every command below with `docker compose exec dev`.
 
-- `npm ci` installs the toolchain.
+- `docker compose up -d --build` builds the image and starts the container. No `brain` network: nothing here
+  talks to another project.
+- `npm ci` installs the toolchain. Run it on the first start and whenever `package-lock.json` changes.
 - `npm run check` is the only verification command: lint, tests in Chromium, size budget and context budget, in
   that order. It prints one line per step, or the first failure and how to fix it.
 - `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
-- `npm run check:full` also runs the tests in Firefox and WebKit. It is meant for CI. `docker compose run --rm
-  check` runs it in a container that brings the system libraries those browsers need.
-- A Claude Code `Stop` hook (`.claude/settings.json`) runs the check when a task ends and hands a failure back
-  to the agent once. If it still fails, stop and explain.
+- `npm run check:full` also runs the tests in Firefox and WebKit.
+
+Where Docker is not available, the same commands run directly on the Node version in `.node-version`.
+A Claude Code `Stop` hook runs the check when a task ends, in the container when it is up, and hands a failure
+back to the agent once. If it still fails, stop and explain.
 
 ## Rules
 

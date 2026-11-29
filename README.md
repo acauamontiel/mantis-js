@@ -8,10 +8,13 @@ The original jQuery-like library lives in the history of `master`.
 
 ## Working on it
 
-Use the Node version in `.node-version`, then:
+The recommended setup is Docker. The container has the pinned Node and the three browser engines:
 
-    npm ci
-    npm run check
+    docker compose up -d --build
+    docker compose exec dev npm ci
+    docker compose exec dev npm run check
+
+Without Docker, the same `npm` commands run directly on the Node version in `.node-version`.
 
 [AGENTS.md](AGENTS.md) has the commands and the rules. [docs/api.md](docs/api.md) is the API reference and
 [docs/spec.md](docs/spec.md) the design rationale.

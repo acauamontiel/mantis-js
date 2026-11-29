@@ -1,19 +1,17 @@
-# Optional wrapper around `npm run check:full`. Nothing else in this repository uses Docker.
-# The container brings the pinned Node and the system libraries that Firefox and WebKit need.
+# Development environment: the pinned Node and the three browser engines, with the repository mounted in.
 #
-#   docker compose run --rm check
+#   docker compose up -d --build
+#   docker compose exec dev npm ci           # first start, and whenever package-lock.json changes
+#   docker compose exec dev npm run check
 services:
-  check:
-    image: node:22.23.5-bookworm
-    working_dir: /repo
+  dev:
+    build: .
     init: true
     ipc: host
     volumes:
       - .:/repo
       - node_modules:/repo/node_modules
-      - browsers:/root/.cache/ms-playwright
-    command: sh -c "npm ci && npx playwright install --with-deps && npm run check:full"
+    command: sleep infinity
 
 volumes:
   node_modules:
-  browsers:
