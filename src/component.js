@@ -38,6 +38,10 @@ export class Component extends HTMLElement {
 // Every element under root with data-ref="name", in document order. Elements inside a nested custom element
 // (any tag with a hyphen) belong to that element and are skipped.
 export function refs(root, name, Type) {
+	if (!Type)
+		fail(
+			`ref("${name}") in ${root.nodeName} needs the element's class as its third argument, such as HTMLButtonElement.`,
+		);
 	const found = [];
 	for (const element of root.querySelectorAll(`[data-ref="${name}"]`)) {
 		let parent = element.parentElement;

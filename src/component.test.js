@@ -147,6 +147,15 @@ test("ref() and refs() throw when an element is not an instance of the class", (
 	expect(() => refs(root, "save", HTMLButtonElement)).toThrow(message);
 });
 
+test("ref() and refs() throw when the class is missing", () => {
+	const root = fixture('<button data-ref="save"></button>');
+	const message =
+		'[mantis] ref("save") in SECTION needs the element\'s class as its third argument, such as HTMLButtonElement.';
+
+	expect(() => ref(root, "save")).toThrow(message);
+	expect(() => refs(root, "save")).toThrow(message);
+});
+
 test("refs() returns every match in document order, or an empty array", () => {
 	const root = fixture('<p data-ref="line">1</p><div><p data-ref="line">2</p></div><p data-ref="line">3</p>');
 
