@@ -279,17 +279,17 @@ fails on the next stop, the agent may stop and explain, and the user sees a warn
 
 ### 4.4 Measurements
 
-Wall-clock, 4 vCPUs, at the end of Phase 3 (82 tests).
+Wall-clock, 4 vCPUs, at the end of Phase 3 (83 tests).
 
 | What | Measured | Limit |
 |---|---|---|
-| Core: 13 exports and every error message, minified, `gzip -9` | 2277 bytes | 3000 |
+| Core: 13 exports and every error message, minified, `gzip -9` | 2317 bytes | 3000 |
 | `docs/api.md` | 144 lines | 150 |
 | `AGENTS.md` | 58 lines | 60 |
 | `check` on the local Node, warm | 2.0 to 2.2 s | 10 s |
 | `check` through `docker compose exec dev`, warm | 2.2 to 2.4 s | 10 s |
 | `check`, first run after a cold start | 8.4 s locally, 14.9 s in a new container | 10 s |
-| `check:full` in the container, 246 tests on three engines, warm | 4.3 to 5.0 s | none |
+| `check:full` in the container, 249 tests on three engines, warm | 4.3 to 5.0 s | none |
 | Image build, first time | about 2 minutes | none |
 
 The cold figure is the browser's first launch; in a container that has just started it exceeds the budget once.
@@ -378,8 +378,8 @@ Toolchain
 
 Two limits to keep in view:
 
-- The core measures 2277 of 3000 bytes, which leaves 723 for whatever comes next. Signals take about 1100,
-  component and refs 550, bindings 630. Error messages are a large share of each.
+- The core measures 2317 of 3000 bytes, which leaves 683 for whatever comes next. Signals take about 1100,
+  component and refs 590, bindings 630. Error messages are a large share of each.
 - The image cannot be built inside the agent's cloud session as committed: that session reaches the network through
   a proxy with its own certificate authority. It was verified there from a copy of the `Dockerfile` with two extra
   lines that trust that authority; the copy is not in the repository.
