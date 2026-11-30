@@ -13,6 +13,7 @@
 	"scripts": {
 		"check": "node scripts/check.js",
 		"check:full": "node scripts/check.js --full",
+		"demo": "node scripts/serve.js",
 		"fix": "biome check --write"
 	},
 	"devEngines": {
