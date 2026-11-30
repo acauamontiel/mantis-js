@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Tabs: proof component</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				font: 1rem/1.5 system-ui, sans-serif;
+			}
+			main {
+				max-width: 40rem;
+				margin: 0 auto;
+				padding: 2rem 1rem;
+			}
+			[role="tablist"] {
+				display: flex;
+				gap: 0.25rem;
+				border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+			}
+			[role="tab"] {
+				padding: 0.5rem 1rem;
+				border: 0;
+				border-bottom: 3px solid transparent;
+				background: none;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			[role="tab"][aria-selected="true"] {
+				border-bottom-color: currentColor;
+			}
+			[role="tabpanel"] {
+				padding: 1rem;
+			}
+			[role="tab"]:focus-visible,
+			[role="tabpanel"]:focus-visible {
+				outline: 2px solid;
+				outline-offset: 2px;
+			}
+		</style>
+		<script type="module" src="./tabs.js"></script>
+	</head>
+	<body>
+		<main>
+			<h1>Tabs</h1>
+			<p>
+				The markup below is complete before any script runs. <code>x-tabs</code> only adds behaviour: selection,
+				roving focus and the keyboard interaction of the WAI-ARIA Authoring Practices tabs pattern.
+			</p>
+
+			<h2>Automatic activation</h2>
+			<p>Arrow keys, Home and End move focus and select the tab.</p>
+			<x-tabs id="automatic">
+				<div role="tablist" aria-label="Project">
+					<button type="button" role="tab" id="a-tab-1" aria-controls="a-panel-1" aria-selected="true" data-ref="tab">
+						Overview
+					</button>
+					<button
+						type="button"
+						role="tab"
+						id="a-tab-2"
+						aria-controls="a-panel-2"
+						aria-selected="false"
+						tabindex="-1"
+						data-ref="tab"
+					>
+						Activity
+					</button>
+					<button
+						type="button"
+						role="tab"
+						id="a-tab-3"
+						aria-controls="a-panel-3"
+						aria-selected="false"
+						tabindex="-1"
+						data-ref="tab"
+					>
+						Settings
+					</button>
+				</div>
+				<div role="tabpanel" id="a-panel-1" aria-labelledby="a-tab-1" data-ref="panel">
+					<p>What the project is about.</p>
+				</div>
+				<div role="tabpanel" id="a-panel-2" aria-labelledby="a-tab-2" data-ref="panel" hidden>
+					<p>What happened recently.</p>
+				</div>
+				<div role="tabpanel" id="a-panel-3" aria-labelledby="a-tab-3" data-ref="panel" hidden>
+					<p>How the project is configured.</p>
+				</div>
+			</x-tabs>
+
+			<h2>Manual activation</h2>
+			<p>Arrow keys, Home and End only move focus. Enter or Space selects the focused tab.</p>
+			<x-tabs id="manual" activation="manual">
+				<div role="tablist" aria-label="Account">
+					<button type="button" role="tab" id="m-tab-1" aria-controls="m-panel-1" aria-selected="true" data-ref="tab">
+						Profile
+					</button>
+					<button
+						type="button"
+						role="tab"
+						id="m-tab-2"
+						aria-controls="m-panel-2"
+						aria-selected="false"
+						tabindex="-1"
+						data-ref="tab"
+					>
+						Billing
+					</button>
+				</div>
+				<div role="tabpanel" id="m-panel-1" aria-labelledby="m-tab-1" data-ref="panel">
+					<p>Name and contact details.</p>
+				</div>
+				<div role="tabpanel" id="m-panel-2" aria-labelledby="m-tab-2" data-ref="panel" hidden>
+					<p>Invoices and payment method.</p>
+				</div>
+			</x-tabs>
+		</main>
+	</body>
+</html>
