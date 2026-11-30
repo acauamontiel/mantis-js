@@ -20,12 +20,22 @@ const MAX_FAILURE_LINES = 60;
 
 const full = process.argv.includes("--full");
 const BROWSERS = full ? ["chromium", "firefox", "webkit"] : ["chromium"];
+
+/** A tool that runs longer than this is killed: code under test that loops forever must not hang the check. */
+const STEP_TIMEOUT_MS = full ? 120_000 : 30_000;
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 // Every step returns { ok, detail, output, hint }: `detail` is printed when it passes, `output` and `hint` when it fails.
 
 function exec(command, args) {
-	const result = spawnSync(command, args, { encoding: "utf8" });
+	const result = spawnSync(command, args, { encoding: "utf8", timeout: STEP_TIMEOUT_MS, killSignal: "SIGKILL" });
+	if (result.error?.code === "ETIMEDOUT") {
+		const seconds = STEP_TIMEOUT_MS / 1000;
+		return {
+			ok: false,
+			output: `${command} was stopped after ${seconds} s. The code under test probably loops forever.`,
+		};
+	}
 	if (result.error)
 		return { ok: false, output: `Cannot run ${command}: ${result.error.message}. Run \`npm ci\` first.` };
 	// Colour codes cost far more tokens than the text they decorate, and some tools emit them even into a pipe.
