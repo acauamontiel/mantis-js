@@ -1,6 +1,6 @@
 # Spec
 
-Status: approved on 2026-11-29. The foundation (Phase 2) is built; the core (Phase 3) is not.
+Status: approved on 2026-11-29. The foundation (Phase 2) and the core with its proof component (Phase 3) are built.
 Working name: `mantis`. The name, the package and the repository may change; nothing below depends on them.
 
 This file records what we are building and why. The day-to-day reference is `docs/api.md`; agents should not need
@@ -183,7 +183,7 @@ Without a type checker, misuse is caught when the code runs, so every error the 
 states what it found and says how to fix it, in one line:
 
 ```
-[mantis] ref("increment") in <x-counter>: expected 1 element with data-ref="increment", found 0. Add the attribute, or use refs() if the element is optional.
+[mantis] ref("increment") in X-COUNTER: expected 1 element with data-ref="increment", found 0. Add the attribute, or use refs() for zero or many.
 ```
 
 Planned errors: `ref` count mismatch; `ref`/`refs` wrong type; `attribute()` name missing from `observedAttributes`;
@@ -245,7 +245,8 @@ scripts on another major) and the `FROM` line of the `Dockerfile`.
 
 The script times itself and fails if the whole run took more than 10 s. On success it prints one line per step with its
 time and its measured number. On failure it prints the failing tool's output without colour codes, cut at 60 lines,
-followed by a one-line hint, and exits 1. `npm run fix` applies formatting and safe lint fixes.
+followed by a one-line hint, and exits 1. `npm run fix` applies formatting and safe lint fixes. A tool that runs
+longer than 30 s (120 s with `--full`) is killed and its step fails, so code that loops forever cannot hang the check.
 
 `npm run check:full` is the same script with `--full`: the tests run on Chromium, Firefox and WebKit, and the 10 s
 limit is reported but not enforced.
@@ -267,8 +268,9 @@ docker compose exec dev npm ci           # first start, and whenever package-loc
 docker compose exec dev npm run check
 ```
 
-The service publishes no port and joins no shared network. Where Docker is not available, the same `npm` commands
-run directly on the pinned Node; Chromium then comes from `npx playwright install chromium`.
+The container runs `npm run demo`, a 40-line static server with no dependencies, and publishes it on port 8080:
+the demo is at `http://localhost:8080/examples/tabs/`. It joins no shared network. Where Docker is not available, the
+same `npm` commands run directly on the pinned Node; Chromium then comes from `npx playwright install chromium`.
 
 A Claude Code `Stop` hook (`.claude/settings.json`) runs the check when a task ends. `scripts/stop-hook.sh` picks the
 `dev` container when it is running and the local Node otherwise, then `scripts/stop-hook.js` runs `npm run check`. A
@@ -277,15 +279,20 @@ fails on the next stop, the agent may stop and explain, and the user sees a warn
 
 ### 4.4 Measurements
 
-Wall-clock, 4 vCPUs, warm runs, on the empty project unless noted.
+Wall-clock, 4 vCPUs, at the end of Phase 3 (82 tests).
 
-| What | Measured |
-|---|---|
-| `check` on the local Node | 1.2 to 1.5 s |
-| `check` through `docker compose exec dev` | 1.6 to 1.8 s |
-| `check:full` in the container, three engines | 3.3 s |
-| Image build, first time | about 2 minutes |
-| `npm ci` in the container | 3 s |
+| What | Measured | Limit |
+|---|---|---|
+| Core: 13 exports and every error message, minified, `gzip -9` | 2277 bytes | 3000 |
+| `docs/api.md` | 144 lines | 150 |
+| `AGENTS.md` | 58 lines | 60 |
+| `check` on the local Node, warm | 2.0 to 2.2 s | 10 s |
+| `check` through `docker compose exec dev`, warm | 2.2 to 2.4 s | 10 s |
+| `check`, first run after a cold start | 8.4 s locally, 14.9 s in a new container | 10 s |
+| `check:full` in the container, 246 tests on three engines, warm | 4.3 to 5.0 s | none |
+| Image build, first time | about 2 minutes | none |
+
+The cold figure is the browser's first launch; in a container that has just started it exceeds the budget once.
 
 Alternatives measured on a small fixture before choosing: Playwright Test 0.95 s, Web Test Runner 1.0 s and a
 hand-rolled esbuild plus Playwright script 0.47 s against Vitest's 1.3 s; oxlint 0.04 s (lint only) and ESLint 1.0 s
@@ -308,15 +315,16 @@ src/component.js        Component, ref, refs
 src/bindings.js         bindText, bindAttr, bindClass, bindEvent, bindList
 src/*.test.js           tests sit next to the file they test
 examples/tabs/          tabs.js, index.html (the demo page), tabs.test.js
-scripts/                check.js, stop-hook.sh, stop-hook.js
+scripts/                check.js, serve.js, stop-hook.sh, stop-hook.js
 docs/spec.md, docs/api.md
 AGENTS.md, CLAUDE.md, .claude/settings.json, Dockerfile, compose.yaml
 ```
 
-The demo page loads `src/` directly with `<script type="module">`: any static file server shows it. The tabs tests
+The demo page loads `src/` directly with `<script type="module">`; `npm run demo` serves it. The tabs tests
 mount the markup of `examples/tabs/index.html`, so the demo page is what gets tested and cannot drift. The proof
 component exercises `refs` over existing HTML, an attribute input, `bindAttr`, `bindEvent` and a custom event.
-`bindList` is not needed by tabs and gets its own tests.
+`bindList` is not needed by tabs and gets its own tests. `src/api-doc.test.js` extracts the examples of
+`docs/api.md` and runs them, so the reference cannot drift from the code.
 
 ## 5. Browser policy
 
@@ -370,8 +378,8 @@ Toolchain
 
 Two limits to keep in view:
 
-- The size estimate for the core is 2.2 to 2.6 kB (signals about 1.0, component and refs 0.4, bindings and list 0.6,
-  errors 0.4 to 0.6). It is an estimate. If Phase 3 measures above 3000 bytes, the number is reported and work stops.
+- The core measures 2277 of 3000 bytes, which leaves 723 for whatever comes next. Signals take about 1100,
+  component and refs 550, bindings 630. Error messages are a large share of each.
 - The image cannot be built inside the agent's cloud session as committed: that session reaches the network through
   a proxy with its own certificate authority. It was verified there from a copy of the `Dockerfile` with two extra
   lines that trust that authority; the copy is not in the repository.
@@ -381,5 +389,5 @@ Two limits to keep in view:
 Phase 2 (done): legacy removed; `check` with lint, browser tests, size budget and context budget; `AGENTS.md` and
 `CLAUDE.md`; the `Stop` hook; plain JavaScript throughout; the Docker development environment.
 
-Phase 3, tests first: signals (R1 to R9); component and refs (R10 to R14); bindings (R15 to R19); tabs with keyboard
-tests and the demo page; `docs/api.md`.
+Phase 3 (done), tests first: signals (R1 to R9); component and refs (R10 to R14); bindings (R15 to R19); accessible
+tabs with keyboard tests on three engines and the demo page; `docs/api.md`.

@@ -16,6 +16,7 @@ prefix every command below with `docker compose exec dev`.
   that order. It prints one line per step, or the first failure and how to fix it.
 - `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
 - `npm run check:full` also runs the tests in Firefox and WebKit.
+- `npm run demo` serves the demo pages. The container already runs it: http://localhost:8080/examples/tabs/
 
 Where Docker is not available, the same commands run directly on the Node version in `.node-version`.
 A Claude Code `Stop` hook runs the check when a task ends, in the container when it is up, and hands a failure
@@ -50,6 +51,8 @@ back to the agent once. If it still fails, stop and explain.
 
 ## Docs
 
-- `docs/api.md`: the complete API reference. Read it before writing or changing a component.
+- `docs/api.md`: the complete API reference. Read it before writing or changing a component. Its examples
+  are executed by a test, so change the code and the reference together.
+- `examples/tabs/`: a complete component with its page and keyboard tests. Copy its shape for a new one.
 - `docs/spec.md`: design rationale and decision record, about 6500 tokens. Open a section only when you need the
   reason behind a rule; day-to-day work does not need it.
