@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { batch, computed, effect, signal, untrack } from "./signals.js";
+import { batch, computed, effect, scoped, signal, untrack } from "./signals.js";
 
 test("a signal holds a value that set() replaces", () => {
 	const count = signal(1);
@@ -480,4 +480,96 @@ test("when effects throw during a flush the others still run and the first error
 	count.set(2);
 	expect(seen).toEqual([0, 1, 2]);
 	expect(failingRuns).toBe(3);
+});
+
+test("effects created inside scoped() are disposed by the function it returns", () => {
+	const count = signal(0);
+	let runs = 0;
+	const dispose = scoped(() => {
+		effect(() => {
+			count.get();
+			runs++;
+		});
+		effect(() => {
+			count.get();
+			runs++;
+		});
+	});
+
+	count.set(1);
+	expect(runs).toBe(4);
+
+	dispose();
+	dispose();
+	count.set(2);
+	expect(runs).toBe(4);
+});
+
+test("creating an effect inside an effect or a computed throws, even inside untrack", () => {
+	const message = /^\[mantis\] effect\(\) or a binding was created inside/;
+
+	expect(() =>
+		effect(() => {
+			effect(() => {});
+		}),
+	).toThrow(message);
+
+	const impure = computed(() => {
+		effect(() => {});
+		return 1;
+	});
+	expect(() => impure.get()).toThrow(message);
+
+	expect(() =>
+		effect(() => {
+			untrack(() => effect(() => {}));
+		}),
+	).toThrow(message);
+});
+
+test("scoped() may run inside an effect: what it creates belongs to the scope, not to the effect", () => {
+	const trigger = signal(0);
+	const inner = signal(0);
+	let outerRuns = 0;
+	let innerRuns = 0;
+	let disposeScope;
+	effect(() => {
+		trigger.get();
+		outerRuns++;
+		disposeScope ??= scoped(() => {
+			effect(() => {
+				inner.get();
+				innerRuns++;
+			});
+		});
+	});
+
+	inner.set(1);
+	expect([outerRuns, innerRuns]).toEqual([1, 2]);
+
+	trigger.set(1);
+	inner.set(2);
+	expect([outerRuns, innerRuns]).toEqual([2, 3]);
+
+	disposeScope();
+	inner.set(3);
+	expect(innerRuns).toBe(3);
+});
+
+test("when the function passed to scoped() throws, what it created is disposed", () => {
+	const count = signal(0);
+	let runs = 0;
+
+	expect(() =>
+		scoped(() => {
+			effect(() => {
+				count.get();
+				runs++;
+			});
+			throw new Error("setup failed");
+		}),
+	).toThrow("setup failed");
+
+	count.set(1);
+	expect(runs).toBe(1);
 });

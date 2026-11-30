@@ -6,6 +6,7 @@
 // `deps` maps each node read in the latest run to the version it had; `subs` holds the nodes to notify.
 
 let observer = null; // the computed or effect that is collecting dependencies, or null outside reactive code
+let scope = null; // the disposers collected by the running scoped() call, or null
 let epoch = 0; // counts signal writes; a computed checked in the current epoch is up to date
 let depth = 0; // effects wait in the queue while this is above zero
 const queue = new Set(); // effects reached by a write that have not run yet
@@ -27,6 +28,37 @@ export function untrack(fn) {
 	} finally {
 		observer = previous;
 	}
+}
+
+// Hands a disposer to the current scope. Reactive functions may not create effects or bindings.
+export function own(dispose) {
+	if (observer !== null)
+		fail(
+			"effect() or a binding was created inside a computed, effect or binding function. Create it in connect() or in a bindList bind callback.",
+		);
+	scope?.push(dispose);
+	return dispose;
+}
+
+// Runs fn outside reactive code and returns one function that disposes everything fn created.
+// connect() and each bindList item run through it.
+export function scoped(fn) {
+	const previous = [observer, scope];
+	const disposers = [];
+	const dispose = () => {
+		for (const each of disposers.splice(0)) each();
+	};
+	observer = null;
+	scope = disposers;
+	try {
+		fn();
+	} catch (error) {
+		dispose();
+		throw error;
+	} finally {
+		[observer, scope] = previous;
+	}
+	return dispose;
 }
 
 export function batch(fn) {
@@ -178,13 +210,13 @@ export function computed(fn) {
 
 export function effect(fn) {
 	const node = { fn, deps: new Map(), cleanup: undefined };
-	const dispose = () => {
+	const dispose = own(() => {
 		if (!node.fn) return;
 		node.fn = undefined;
 		queue.delete(node);
 		for (const dep of node.deps.keys()) unsubscribe(dep, node);
 		if (node.cleanup) untrack(node.cleanup);
-	};
+	});
 	// Writes made by the first run wait, like any batch, until the run is over.
 	batch(() => {
 		try {
