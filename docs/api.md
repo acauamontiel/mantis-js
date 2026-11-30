@@ -131,7 +131,7 @@ bindList(
 
 Elements follow the order of the array and come after the children `container` already had, which are left
 alone. An element is kept while its key stays. When its key goes, it is removed and its bindings are disposed.
-Duplicate keys throw.
+Duplicate keys throw. Disposing the list removes its elements.
 
 ## Not provided
 
