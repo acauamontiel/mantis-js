@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { effect, signal } from "./signals.js";
+import { computed, effect, signal } from "./signals.js";
 
 test("a signal holds a value that set() replaces", () => {
 	const count = signal(1);
@@ -154,4 +154,166 @@ test("an effect whose first run throws is disposed and the error reaches the cal
 
 	count.set(1);
 	expect(runs).toBe(1);
+});
+
+test("a computed is lazy: its function does not run until someone reads it", () => {
+	const count = signal(1);
+	let runs = 0;
+	const double = computed(() => {
+		runs++;
+		return count.get() * 2;
+	});
+	expect(runs).toBe(0);
+
+	expect(double.get()).toBe(2);
+	expect(runs).toBe(1);
+
+	count.set(2);
+	count.set(3);
+	expect(runs).toBe(1);
+
+	expect(double.get()).toBe(6);
+	expect(runs).toBe(2);
+});
+
+test("a computed is cached: reading it again does not run its function", () => {
+	const count = signal(1);
+	let runs = 0;
+	const double = computed(() => {
+		runs++;
+		return count.get() * 2;
+	});
+
+	double.get();
+	double.get();
+	signal(0).set(1);
+	double.get();
+
+	expect(runs).toBe(1);
+});
+
+test("an effect follows a computed and re-runs when its value changes", () => {
+	const count = signal(1);
+	const double = computed(() => count.get() * 2);
+	const seen = [];
+	effect(() => {
+		seen.push(double.get());
+	});
+
+	count.set(2);
+
+	expect(seen).toEqual([2, 4]);
+});
+
+test("a computed that recomputes to an equal value does not re-run what depends on it", () => {
+	const count = signal(1);
+	const parity = computed(() => count.get() % 2);
+	let computedRuns = 0;
+	const label = computed(() => {
+		computedRuns++;
+		return parity.get() ? "odd" : "even";
+	});
+	let effectRuns = 0;
+	effect(() => {
+		label.get();
+		effectRuns++;
+	});
+
+	count.set(3);
+
+	expect(computedRuns).toBe(1);
+	expect(effectRuns).toBe(1);
+});
+
+test("a diamond evaluates the join once per write and never shows a mix of old and new values", () => {
+	const a = signal(1);
+	const b = computed(() => a.get() + 1);
+	const c = computed(() => a.get() * 10);
+	let joins = 0;
+	const d = computed(() => {
+		joins++;
+		return `${b.get()}/${c.get()}`;
+	});
+	const seen = [];
+	effect(() => {
+		seen.push(d.get());
+	});
+
+	a.set(2);
+
+	expect(seen).toEqual(["2/10", "3/20"]);
+	expect(joins).toBe(2);
+});
+
+test("an effect reading a signal and a computed of it sees them agree", () => {
+	const a = signal(1);
+	const double = computed(() => a.get() * 2);
+	const seen = [];
+	effect(() => {
+		seen.push([a.get(), double.get()]);
+	});
+
+	a.set(2);
+
+	expect(seen).toEqual([
+		[1, 2],
+		[2, 4],
+	]);
+});
+
+test("a computed depends only on the signals it read in its latest run", () => {
+	const useFirst = signal(true);
+	const first = signal("a");
+	const second = signal("b");
+	let runs = 0;
+	const picked = computed(() => {
+		runs++;
+		return useFirst.get() ? first.get() : second.get();
+	});
+	effect(() => {
+		picked.get();
+	});
+	expect(runs).toBe(1);
+
+	second.set("b2");
+	expect(runs).toBe(1);
+
+	useFirst.set(false);
+	expect(runs).toBe(2);
+
+	first.set("a2");
+	expect(runs).toBe(2);
+});
+
+test("a computed stays correct after the last effect following it is disposed", () => {
+	const count = signal(1);
+	let runs = 0;
+	const double = computed(() => {
+		runs++;
+		return count.get() * 2;
+	});
+	const dispose = effect(() => {
+		double.get();
+	});
+
+	dispose();
+	count.set(2);
+	expect(runs).toBe(1);
+
+	expect(double.get()).toBe(4);
+	expect(runs).toBe(2);
+});
+
+test("a computed whose function throws rethrows to the reader and tries again on the next read", () => {
+	const count = signal(0);
+	const safe = computed(() => {
+		if (count.get() === 0) throw new Error("zero");
+		return 10 / count.get();
+	});
+
+	expect(() => safe.get()).toThrow("zero");
+	expect(() => safe.get()).toThrow("zero");
+
+	count.set(5);
+	expect(safe.get()).toBe(2);
 });

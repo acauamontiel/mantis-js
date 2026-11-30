@@ -1,8 +1,16 @@
-// Signals: values that change and effects that follow them. docs/api.md states the rules.
+// Signals: values that change, values derived from them, and effects that follow both.
+// docs/api.md states the rules. Internally every signal, computed and effect is a node:
+//   signal    { value, version, subs }
+//   computed  { value, version, subs, fn, deps, checked, mark }
+//   effect    { fn, deps, cleanup }
+// `deps` maps each node read in the latest run to the version it had; `subs` holds the nodes to notify.
 
-let observer = null; // the effect that is collecting dependencies, or null outside reactive code
+let observer = null; // the computed or effect that is collecting dependencies, or null outside reactive code
+let epoch = 0; // counts signal writes; a computed checked in the current epoch is up to date
 let depth = 0; // effects wait in the queue while this is above zero
 const queue = new Set(); // effects reached by a write that have not run yet
+
+const STALE = -1; // a computed that has never produced a value, or whose last run threw
 
 function untracked(fn) {
 	const previous = observer;
@@ -14,11 +22,26 @@ function untracked(fn) {
 	}
 }
 
-// Returns the node's value and records it as a dependency of the running effect.
+// A computed follows its sources only while something follows it, so an unused one can be collected.
+function subscribe(node, sub) {
+	if (node.subs.has(sub)) return;
+	node.subs.add(sub);
+	if (node.fn && node.subs.size === 1) for (const dep of node.deps.keys()) subscribe(dep, node);
+}
+
+function unsubscribe(node, sub) {
+	node.subs.delete(sub);
+	if (node.fn && !node.subs.size) for (const dep of node.deps.keys()) unsubscribe(dep, node);
+}
+
+// Effects are always followed; a computed is followed when it has subscribers.
+const followed = (node) => node.subs?.size !== 0;
+
+// Returns the node's value and records it as a dependency of the running computed or effect.
 function read(node) {
 	if (observer?.fn && !observer.deps.has(node)) {
 		observer.deps.set(node, node.version);
-		node.subs.add(observer);
+		if (followed(observer)) subscribe(node, observer);
 	}
 	return node.value;
 }
@@ -33,13 +56,42 @@ function track(node, fn) {
 		return fn();
 	} finally {
 		observer = previous;
-		for (const dep of stale.keys()) if (!node.deps.has(dep)) dep.subs.delete(node);
+		if (followed(node)) for (const dep of stale.keys()) if (!node.deps.has(dep)) unsubscribe(dep, node);
 	}
 }
 
+// Brings a computed up to date. It runs again only if a dependency really changed.
+function refresh(node) {
+	if (node.checked === epoch) return;
+	if (node.checked === STALE || changed(node)) {
+		node.checked = STALE;
+		const value = track(node, node.fn);
+		if (!Object.is(value, node.value)) {
+			node.value = value;
+			node.version++;
+		}
+	}
+	node.checked = epoch;
+}
+
+// Dependencies are compared in the order they were read, so a later one is never refreshed needlessly.
 function changed(node) {
-	for (const [dep, version] of node.deps) if (dep.version !== version) return true;
+	for (const [dep, version] of node.deps) {
+		if (dep.fn) refresh(dep);
+		if (dep.version !== version) return true;
+	}
 	return false;
+}
+
+// Queues every effect downstream of a node. Each computed on the way is visited once per write.
+function notify(node) {
+	for (const sub of node.subs) {
+		if (!sub.subs) queue.add(sub);
+		else if (sub.mark !== epoch) {
+			sub.mark = epoch;
+			notify(sub);
+		}
+	}
 }
 
 function run(node) {
@@ -70,8 +122,19 @@ export function signal(value) {
 			if (Object.is(next, node.value)) return;
 			node.value = next;
 			node.version++;
-			for (const sub of node.subs) queue.add(sub);
+			epoch++;
+			notify(node);
 			if (!depth) flush();
+		},
+	};
+}
+
+export function computed(fn) {
+	const node = { fn, value: undefined, version: 0, subs: new Set(), deps: new Map(), checked: STALE, mark: 0 };
+	return {
+		get() {
+			refresh(node);
+			return read(node);
 		},
 	};
 }
@@ -82,7 +145,7 @@ export function effect(fn) {
 		if (!node.fn) return;
 		node.fn = undefined;
 		queue.delete(node);
-		for (const dep of node.deps.keys()) dep.subs.delete(node);
+		for (const dep of node.deps.keys()) unsubscribe(dep, node);
 		if (node.cleanup) untracked(node.cleanup);
 	};
 	depth++;
