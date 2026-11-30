@@ -153,11 +153,15 @@ function run(node) {
 	node.cleanup = undefined;
 	if (cleanup) untrack(cleanup);
 	const result = track(node, node.fn);
-	if (typeof result === "function") node.cleanup = result;
+	if (typeof result !== "function") return;
+	// An effect that disposed itself during this run will never run its cleanup later, so run it now.
+	if (node.fn) node.cleanup = result;
+	else untrack(result);
 }
 
 // Runs the queued effects, including the ones queued meanwhile. One that throws does not stop the others.
 function flush() {
+	if (!queue.size) return;
 	const runs = new Map();
 	let failure;
 	depth++;

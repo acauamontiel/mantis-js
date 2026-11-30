@@ -140,6 +140,21 @@ test("an effect that disposes itself while running does not run again", () => {
 	expect(runs).toBe(2);
 });
 
+test("an effect that disposes itself while running still has its cleanup called", () => {
+	const count = signal(0);
+	const log = [];
+	let dispose;
+	dispose = effect(() => {
+		const value = count.get();
+		if (value === 1) dispose();
+		return () => log.push(`cleanup ${value}`);
+	});
+
+	count.set(1);
+
+	expect(log).toEqual(["cleanup 0", "cleanup 1"]);
+});
+
 test("an effect whose first run throws is disposed and the error reaches the caller", () => {
 	const count = signal(0);
 	let runs = 0;
