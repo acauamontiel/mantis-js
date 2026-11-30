@@ -414,3 +414,70 @@ test("untrack reads without subscribing and returns what its function returns", 
 	tracked.set(2);
 	expect(seen).toEqual([11, 22]);
 });
+
+test("set() inside a computed throws and says what to do instead", () => {
+	const count = signal(0);
+	const impure = computed(() => {
+		count.set(1);
+		return 1;
+	});
+
+	expect(() => impure.get()).toThrow(/^\[mantis\] set\(\) was called inside computed\(\)/);
+	expect(count.get()).toBe(0);
+});
+
+test("a computed that reads itself throws instead of recursing", () => {
+	const direct = computed(() => direct.get() + 1);
+	expect(() => direct.get()).toThrow(/^\[mantis\] A computed\(\) reads itself/);
+
+	const first = computed(() => second.get() + 1);
+	const second = computed(() => first.get() + 1);
+	expect(() => first.get()).toThrow(/^\[mantis\] A computed\(\) reads itself/);
+});
+
+test("an effect that keeps re-triggering itself throws after 100 runs in one flush", () => {
+	const count = signal(0);
+	let runs = 0;
+
+	expect(() =>
+		effect(() => {
+			runs++;
+			count.set(count.get() + 1);
+		}),
+	).toThrow(/^\[mantis\] An effect ran more than 100 times/);
+
+	expect(runs).toBe(101);
+});
+
+test("an effect that writes what it reads is fine when it settles", () => {
+	const count = signal(0);
+
+	effect(() => {
+		if (count.get() < 50) count.set(count.get() + 1);
+	});
+
+	expect(count.get()).toBe(50);
+});
+
+test("when effects throw during a flush the others still run and the first error is rethrown", () => {
+	const count = signal(0);
+	const seen = [];
+	let failingRuns = 0;
+	effect(() => {
+		failingRuns++;
+		if (count.get() === 1) throw new Error("first");
+	});
+	effect(() => {
+		if (count.get() === 1) throw new Error("second");
+	});
+	effect(() => {
+		seen.push(count.get());
+	});
+
+	expect(() => count.set(1)).toThrow("first");
+	expect(seen).toEqual([0, 1]);
+
+	count.set(2);
+	expect(seen).toEqual([0, 1, 2]);
+	expect(failingRuns).toBe(3);
+});

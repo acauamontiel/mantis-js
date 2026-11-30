@@ -11,6 +11,12 @@ let depth = 0; // effects wait in the queue while this is above zero
 const queue = new Set(); // effects reached by a write that have not run yet
 
 const STALE = -1; // a computed that has never produced a value, or whose last run threw
+const BUSY = -2; // a computed whose function is running
+
+// Every error names what was found and how to fix it (rule 6 in AGENTS.md).
+export const fail = (message) => {
+	throw Error(`[mantis] ${message}`);
+};
 
 // Inside untrack the observer is 0: reads are not recorded, yet the code still counts as reactive.
 export function untrack(fn) {
@@ -73,12 +79,18 @@ function track(node, fn) {
 // Brings a computed up to date. It runs again only if a dependency really changed.
 function refresh(node) {
 	if (node.checked === epoch) return;
+	if (node.checked === BUSY) fail("A computed() reads itself, directly or through other computeds. Break the cycle.");
 	if (node.checked === STALE || changed(node)) {
-		node.checked = STALE;
-		const value = track(node, node.fn);
-		if (!Object.is(value, node.value)) {
-			node.value = value;
-			node.version++;
+		node.checked = BUSY;
+		try {
+			const value = track(node, node.fn);
+			if (!Object.is(value, node.value)) {
+				node.value = value;
+				node.version++;
+			}
+		} catch (error) {
+			node.checked = STALE;
+			throw error;
 		}
 	}
 	node.checked = epoch;
@@ -112,16 +124,27 @@ function run(node) {
 	if (typeof result === "function") node.cleanup = result;
 }
 
+// Runs the queued effects, including the ones queued meanwhile. One that throws does not stop the others.
 function flush() {
+	const runs = new Map();
+	let failure;
 	depth++;
-	try {
-		for (const node of queue) {
-			queue.delete(node);
+	for (const node of queue) {
+		queue.delete(node);
+		try {
+			const count = (runs.get(node) ?? 0) + 1;
+			runs.set(node, count);
+			if (count > 100)
+				fail(
+					"An effect ran more than 100 times in one update: it writes a signal it reads. Read it in untrack() or use computed().",
+				);
 			if (changed(node)) run(node);
+		} catch (error) {
+			failure ??= [error];
 		}
-	} finally {
-		depth--;
 	}
+	depth--;
+	if (failure) throw failure[0];
 }
 
 export function signal(value) {
@@ -129,6 +152,10 @@ export function signal(value) {
 	return {
 		get: () => read(node),
 		set(next) {
+			if (observer?.subs)
+				fail(
+					"set() was called inside computed(). A computed only derives a value: write from an effect or an event handler.",
+				);
 			if (Object.is(next, node.value)) return;
 			node.value = next;
 			node.version++;
