@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bindAttr, bindClass, bindText } from "./bindings.js";
+import { bindAttr, bindClass, bindEvent, bindText } from "./bindings.js";
 import { computed, effect, scoped, signal } from "./signals.js";
 
 function element(html) {
@@ -113,4 +113,63 @@ test("creating a binding inside an effect throws", () => {
 			bindText(output, () => "x");
 		}),
 	).toThrow(/^\[mantis\] effect\(\) or a binding was created inside/);
+});
+
+test("bindEvent calls the handler with the event until it is disposed", () => {
+	const button = element("<button></button>");
+	const types = [];
+
+	const dispose = bindEvent(button, "click", (event) => types.push(event.type));
+	button.click();
+	dispose();
+	button.click();
+
+	expect(types).toEqual(["click"]);
+});
+
+test("a bindEvent handler runs inside a batch", () => {
+	const first = signal(0);
+	const second = signal(0);
+	const button = element("<button></button>");
+	const seen = [];
+	effect(() => {
+		seen.push(first.get() + second.get());
+	});
+
+	bindEvent(button, "click", () => {
+		first.set(1);
+		second.set(1);
+	});
+	button.click();
+
+	expect(seen).toEqual([0, 2]);
+});
+
+test("bindEvent listens on the document and the window too", () => {
+	const seen = [];
+	const dispose = scoped(() => {
+		bindEvent(document, "visibilitychange", () => seen.push("document"));
+		bindEvent(window, "resize", () => seen.push("window"));
+	});
+
+	document.dispatchEvent(new Event("visibilitychange"));
+	window.dispatchEvent(new Event("resize"));
+	dispose();
+	window.dispatchEvent(new Event("resize"));
+
+	expect(seen).toEqual(["document", "window"]);
+});
+
+test("bindEvent inside an effect throws and leaves no listener behind", () => {
+	const button = element("<button></button>");
+	let clicks = 0;
+
+	expect(() =>
+		effect(() => {
+			bindEvent(button, "click", () => clicks++);
+		}),
+	).toThrow(/^\[mantis\] effect\(\) or a binding was created inside/);
+
+	button.click();
+	expect(clicks).toBe(0);
 });

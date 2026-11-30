@@ -1,5 +1,5 @@
 // Bindings: each one is an effect that keeps one piece of the DOM equal to what a function returns.
-import { effect, fail } from "./signals.js";
+import { batch, effect, fail, own } from "./signals.js";
 
 export const bindText = (element, fn) =>
 	effect(() => {
@@ -20,3 +20,11 @@ export const bindClass = (element, name, fn) =>
 	effect(() => {
 		element.classList.toggle(name, !!fn());
 	});
+
+// The handler runs inside batch, so effects see all of its writes at once.
+export function bindEvent(target, type, handler) {
+	const listener = (event) => batch(() => handler(event));
+	const dispose = own(() => target.removeEventListener(type, listener));
+	target.addEventListener(type, listener);
+	return dispose;
+}
