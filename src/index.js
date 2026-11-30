@@ -1,2 +1,2 @@
 // Public API. Everything exported from this file counts against the size budget.
-export {};
+export { effect, signal } from "./signals.js";
