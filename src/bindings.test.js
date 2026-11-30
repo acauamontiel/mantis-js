@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bindAttr, bindClass, bindEvent, bindText } from "./bindings.js";
+import { bindAttr, bindClass, bindEvent, bindList, bindText } from "./bindings.js";
 import { computed, effect, scoped, signal } from "./signals.js";
 
 function element(html) {
@@ -172,4 +172,187 @@ test("bindEvent inside an effect throws and leaves no listener behind", () => {
 
 	button.click();
 	expect(clicks).toBe(0);
+});
+
+function list(templateHtml = "<li><span></span></li>") {
+	const container = element("<ul><li>static</li></ul>");
+	const template = element(`<template>${templateHtml}</template>`);
+	return { container, template, texts: () => [...container.children].map((child) => child.textContent) };
+}
+
+const bindTitle = (row, item) => bindText(row.firstElementChild, () => item.get().title);
+
+test("bindList renders one clone of the template per item, in order, after the existing children", () => {
+	const { container, template, texts } = list();
+	const todos = signal([
+		{ id: 1, title: "one" },
+		{ id: 2, title: "two" },
+	]);
+	const bound = [];
+
+	bindList(
+		container,
+		template,
+		() => todos.get(),
+		(todo) => todo.id,
+		(row, item) => {
+			bound.push(item.get().id);
+			bindTitle(row, item);
+		},
+	);
+
+	expect(texts()).toEqual(["static", "one", "two"]);
+	expect(bound).toEqual([1, 2]);
+	expect(container.children[1].outerHTML).toBe("<li><span>one</span></li>");
+	expect(template.content.firstElementChild.textContent).toBe("");
+});
+
+test("bindList keeps the element of a key that stays, removes the ones that go and creates the new ones", () => {
+	const { container, template, texts } = list();
+	const todos = signal([
+		{ id: 1, title: "one" },
+		{ id: 2, title: "two" },
+		{ id: 3, title: "three" },
+	]);
+	let binds = 0;
+	bindList(
+		container,
+		template,
+		() => todos.get(),
+		(todo) => todo.id,
+		(row, item) => {
+			binds++;
+			bindTitle(row, item);
+		},
+	);
+	const [, one, two, three] = container.children;
+
+	todos.set([
+		{ id: 3, title: "three" },
+		{ id: 4, title: "four" },
+		{ id: 1, title: "one" },
+	]);
+
+	expect(texts()).toEqual(["static", "three", "four", "one"]);
+	expect(container.children[1]).toBe(three);
+	expect(container.children[3]).toBe(one);
+	expect(two.isConnected).toBe(false);
+	expect(binds).toBe(4);
+});
+
+test("bindList passes each item as a read-only signal that receives the new value for its key", () => {
+	const { container, template, texts } = list();
+	const todos = signal([{ id: 1, title: "one" }]);
+	let received;
+	bindList(
+		container,
+		template,
+		() => todos.get(),
+		(todo) => todo.id,
+		(row, item) => {
+			received = item;
+			bindTitle(row, item);
+		},
+	);
+	const kept = container.children[1];
+
+	todos.set([{ id: 1, title: "uno" }]);
+
+	expect(texts()).toEqual(["static", "uno"]);
+	expect(container.children[1]).toBe(kept);
+	expect(received.set).toBeUndefined();
+});
+
+test("bindList disposes what a removed item created, and reading a signal in bind does not re-run the list", () => {
+	const { container, template } = list();
+	const todos = signal([{ id: 1, title: "one" }]);
+	const theme = signal("light");
+	let binds = 0;
+	let effectRuns = 0;
+	bindList(
+		container,
+		template,
+		() => todos.get(),
+		(todo) => todo.id,
+		() => {
+			binds++;
+			theme.get();
+			effect(() => {
+				theme.get();
+				effectRuns++;
+			});
+		},
+	);
+
+	theme.set("dark");
+	expect([binds, effectRuns]).toEqual([1, 2]);
+
+	todos.set([]);
+	theme.set("light");
+	expect([binds, effectRuns]).toEqual([1, 2]);
+});
+
+test("bindList throws for duplicate keys and for a template without exactly one root element", () => {
+	const { container, template } = list();
+
+	expect(() =>
+		bindList(
+			container,
+			template,
+			() => [{ id: 7 }, { id: 7 }],
+			(todo) => todo.id,
+			() => {},
+		),
+	).toThrow("[mantis] bindList got the key 7 twice. key(item) must return a unique, stable value such as an id.");
+	expect(container.children).toHaveLength(1);
+
+	const two = list("<li></li><li></li>");
+	expect(() =>
+		bindList(
+			two.container,
+			two.template,
+			() => [],
+			(todo) => todo.id,
+			() => {},
+		),
+	).toThrow(
+		"[mantis] bindList needs a <template> with exactly 1 root element, found 2. Wrap the item markup in one element.",
+	);
+});
+
+test("disposing bindList removes its elements and nothing else", () => {
+	const { container, template, texts } = list();
+	const todos = signal([{ id: 1, title: "one" }]);
+	const dispose = bindList(
+		container,
+		template,
+		() => todos.get(),
+		(todo) => todo.id,
+		bindTitle,
+	);
+
+	dispose();
+	todos.set([{ id: 2, title: "two" }]);
+
+	expect(texts()).toEqual(["static"]);
+	expect(container.childNodes).toHaveLength(1);
+});
+
+test("when bind throws, bindList cleans up and rethrows", () => {
+	const { container, template, texts } = list();
+
+	expect(() =>
+		bindList(
+			container,
+			template,
+			() => [{ id: 1 }, { id: 2 }],
+			(todo) => todo.id,
+			(_row, item) => {
+				if (item.get().id === 2) throw new Error("bind failed");
+			},
+		),
+	).toThrow("bind failed");
+
+	expect(texts()).toEqual(["static"]);
+	expect(container.childNodes).toHaveLength(1);
 });
