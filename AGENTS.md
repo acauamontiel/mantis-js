@@ -15,7 +15,7 @@ prefix every command below with `docker compose exec dev`.
 - `npm run check` is the only verification command: lint, tests in Chromium, size budget and context budget, in
   that order. It prints one line per step, or the first failure and how to fix it.
 - `npm run fix` applies formatting and safe lint fixes. Run it before fixing lint failures by hand.
-- `npm run check:full` also runs the tests in Firefox and WebKit.
+- `npm run check:full` also runs the tests in Firefox and WebKit. CI runs it in this container on every push.
 - `npm run demo` serves the demo pages. The container already runs it: http://localhost:8080/examples/tabs/
 
 Where Docker is not available, the same commands run directly on the Node version in `.node-version`.

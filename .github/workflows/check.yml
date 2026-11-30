@@ -1,0 +1,21 @@
+# Runs the full check on every push: lint, tests on Chromium, Firefox and WebKit, size and context budgets.
+# It runs inside the same container developers use, so the Dockerfile is verified on a clean machine too.
+name: check
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build
+      - run: docker compose run --rm dev sh -c "npm ci && npm run check:full"
