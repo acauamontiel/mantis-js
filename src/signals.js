@@ -12,13 +12,23 @@ const queue = new Set(); // effects reached by a write that have not run yet
 
 const STALE = -1; // a computed that has never produced a value, or whose last run threw
 
-function untracked(fn) {
+// Inside untrack the observer is 0: reads are not recorded, yet the code still counts as reactive.
+export function untrack(fn) {
 	const previous = observer;
 	observer = observer && 0;
 	try {
 		return fn();
 	} finally {
 		observer = previous;
+	}
+}
+
+export function batch(fn) {
+	depth++;
+	try {
+		return fn();
+	} finally {
+		if (!--depth) flush();
 	}
 }
 
@@ -97,7 +107,7 @@ function notify(node) {
 function run(node) {
 	const cleanup = node.cleanup;
 	node.cleanup = undefined;
-	if (cleanup) untracked(cleanup);
+	if (cleanup) untrack(cleanup);
 	const result = track(node, node.fn);
 	if (typeof result === "function") node.cleanup = result;
 }
@@ -146,16 +156,16 @@ export function effect(fn) {
 		node.fn = undefined;
 		queue.delete(node);
 		for (const dep of node.deps.keys()) unsubscribe(dep, node);
-		if (node.cleanup) untracked(node.cleanup);
+		if (node.cleanup) untrack(node.cleanup);
 	};
-	depth++;
-	try {
-		run(node);
-	} catch (error) {
-		dispose();
-		throw error;
-	} finally {
-		if (!--depth) flush();
-	}
+	// Writes made by the first run wait, like any batch, until the run is over.
+	batch(() => {
+		try {
+			run(node);
+		} catch (error) {
+			dispose();
+			throw error;
+		}
+	});
 	return dispose;
 }

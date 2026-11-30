@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { computed, effect, signal } from "./signals.js";
+import { batch, computed, effect, signal, untrack } from "./signals.js";
 
 test("a signal holds a value that set() replaces", () => {
 	const count = signal(1);
@@ -316,4 +316,101 @@ test("a computed whose function throws rethrows to the reader and tries again on
 
 	count.set(5);
 	expect(safe.get()).toBe(2);
+});
+
+test("batch runs dependent effects once, after its function returns", () => {
+	const first = signal("a");
+	const second = signal("b");
+	const seen = [];
+	effect(() => {
+		seen.push(first.get() + second.get());
+	});
+
+	batch(() => {
+		first.set("A");
+		second.set("B");
+		expect(seen).toEqual(["ab"]);
+	});
+
+	expect(seen).toEqual(["ab", "AB"]);
+});
+
+test("nested batches flush when the outermost one returns", () => {
+	const count = signal(0);
+	let runs = 0;
+	effect(() => {
+		count.get();
+		runs++;
+	});
+
+	batch(() => {
+		batch(() => count.set(1));
+		expect(runs).toBe(1);
+		count.set(2);
+	});
+
+	expect(runs).toBe(2);
+});
+
+test("batch returns what its function returns, and reads inside it see the new values", () => {
+	const count = signal(1);
+	const double = computed(() => count.get() * 2);
+
+	const result = batch(() => {
+		count.set(5);
+		return double.get();
+	});
+
+	expect(result).toBe(10);
+});
+
+test("a batch whose function throws still runs the effects of the writes it made", () => {
+	const count = signal(0);
+	const seen = [];
+	effect(() => {
+		seen.push(count.get());
+	});
+
+	expect(() =>
+		batch(() => {
+			count.set(1);
+			throw new Error("stop");
+		}),
+	).toThrow("stop");
+
+	expect(seen).toEqual([0, 1]);
+});
+
+test("writes made by an effect are batched until that effect finishes", () => {
+	const source = signal(1);
+	const first = signal(0);
+	const second = signal(0);
+	const seen = [];
+	effect(() => {
+		seen.push(`${first.get()}-${second.get()}`);
+	});
+	effect(() => {
+		first.set(source.get());
+		second.set(source.get());
+	});
+	expect(seen).toEqual(["0-0", "1-1"]);
+
+	source.set(2);
+
+	expect(seen).toEqual(["0-0", "1-1", "2-2"]);
+});
+
+test("untrack reads without subscribing and returns what its function returns", () => {
+	const tracked = signal(1);
+	const ignored = signal(10);
+	const seen = [];
+	effect(() => {
+		seen.push(tracked.get() + untrack(() => ignored.get()));
+	});
+
+	ignored.set(20);
+	expect(seen).toEqual([11]);
+
+	tracked.set(2);
+	expect(seen).toEqual([11, 22]);
 });
