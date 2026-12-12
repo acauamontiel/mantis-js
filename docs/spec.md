@@ -39,7 +39,7 @@ Approved or made by the maintainer on 2026-11-29 and 30.
 | D16 | Language | Plain JavaScript with no type checker: no transpile step, and 13% fewer tokens than TypeScript. Lint, browser tests and run-time errors carry the verification. | TypeScript, or JSDoc types checked by `tsc`: wrong argument types are rejected before any test runs (28 tokens per bug instead of about 375), for a transpile step and 15% more tokens, or 34% more tokens. |
 | D17 | Development environment | Docker recommended: one `dev` service with the pinned Node and three browser engines. The local Node still works. | Local Node only: Firefox, WebKit and their system libraries on every machine. |
 | D18 | `tabindex` on tab panels | Set by `x-tabs`, because Biome's recommended `noNoninteractiveTabindex` rejects it in the markup. | Disabling the rule for that page: the markup stays complete without script, and the lint gets weaker. |
-| D19 | Distribution | Installable by name: `exports` points at `src/index.js` and only `src/` without tests is packed. The package stays `private`, so it cannot reach npm by accident. A page without a bundler maps the name with an import map. | Publishing to npm: simplest for consumers, but it needs the final name and is hard to undo. |
+| D19 | Distribution | Installable by name: `exports` points at `src/index.js`, and only `src/` without tests and `docs/api.md` are packed, so an agent in a project that installs the core reads the reference of that exact version. The package stays `private`, so it cannot reach npm by accident. A page without a bundler maps the name with an import map. | Publishing to npm: simplest for consumers, but it needs the final name and is hard to undo. |
 
 ## Policies
 

@@ -13,7 +13,8 @@
 	"exports": "./src/index.js",
 	"files": [
 		"src",
-		"!src/**/*.test.js"
+		"!src/**/*.test.js",
+		"docs/api.md"
 	],
 	"scripts": {
 		"check": "node scripts/check.js",
