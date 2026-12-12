@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import { Component, ref, refs } from "./component.js";
-import { effect, signal } from "./signals.js";
+import { Component, effect, ref, refs, signal } from "./index.js";
 
 const source = signal(0);
 const log = [];

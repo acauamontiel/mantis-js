@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import { bindAttr, bindClass, bindEvent, bindList, bindText } from "./bindings.js";
-import { computed, effect, scoped, signal } from "./signals.js";
+import { bindAttr, bindClass, bindEvent, bindList, bindText, computed, effect, signal } from "./index.js";
 
 function element(html) {
 	const template = document.createElement("template");
@@ -92,11 +91,18 @@ test("every binding returns a dispose function and is disposed with its scope", 
 	const other = element("<output></output>");
 
 	const dispose = bindText(output, () => text.get());
-	const disposeScope = scoped(() => {
-		bindText(other, () => text.get());
-		bindAttr(other, "title", () => text.get());
-		bindClass(other, "on", () => text.get() === "b");
-	});
+	// The scope a page has: the bind callback of a list. Disposing the list disposes what its item created.
+	const disposeScope = bindList(
+		element("<div></div>"),
+		element("<template><i></i></template>"),
+		() => [0],
+		(item) => item,
+		() => {
+			bindText(other, () => text.get());
+			bindAttr(other, "title", () => text.get());
+			bindClass(other, "on", () => text.get() === "b");
+		},
+	);
 	dispose();
 	disposeScope();
 	text.set("b");
@@ -147,14 +153,14 @@ test("a bindEvent handler runs inside a batch", () => {
 
 test("bindEvent listens on the document and the window too", () => {
 	const seen = [];
-	const dispose = scoped(() => {
-		bindEvent(document, "visibilitychange", () => seen.push("document"));
-		bindEvent(window, "resize", () => seen.push("window"));
-	});
+	const disposeDocument = bindEvent(document, "visibilitychange", () => seen.push("document"));
+	const disposeWindow = bindEvent(window, "resize", () => seen.push("window"));
 
 	document.dispatchEvent(new Event("visibilitychange"));
 	window.dispatchEvent(new Event("resize"));
-	dispose();
+	disposeDocument();
+	disposeWindow();
+	document.dispatchEvent(new Event("visibilitychange"));
 	window.dispatchEvent(new Event("resize"));
 
 	expect(seen).toEqual(["document", "window"]);

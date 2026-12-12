@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { batch, computed, effect, scoped, signal, untrack } from "./signals.js";
+import { batch, bindList, computed, effect, signal, untrack } from "./index.js";
+
+// A scope, the way a page gets one: whatever the bind callback of a list creates belongs to its item.
+// Returns the function that disposes the list, and with it the item.
+function scoped(fn, items = () => [0]) {
+	const template = document.createElement("template");
+	template.innerHTML = "<i></i>";
+	return bindList(document.createElement("div"), template, items, (item) => item, fn);
+}
 
 test("a signal holds a value that set() replaces", () => {
 	const count = signal(1);
@@ -497,7 +505,7 @@ test("when effects throw during a flush the others still run and the first error
 	expect(failingRuns).toBe(3);
 });
 
-test("effects created inside scoped() are disposed by the function it returns", () => {
+test("effects created in a scope are disposed with it, and disposing twice is safe", () => {
 	const count = signal(0);
 	let runs = 0;
 	const dispose = scoped(() => {
@@ -542,27 +550,29 @@ test("creating an effect inside an effect or a computed throws, even inside untr
 	).toThrow(message);
 });
 
-test("scoped() may run inside an effect: what it creates belongs to the scope, not to the effect", () => {
-	const trigger = signal(0);
+test("a scope may open inside an effect: what it creates belongs to the scope, not to the effect", () => {
+	const trigger = signal(["kept"]);
 	const inner = signal(0);
 	let outerRuns = 0;
 	let innerRuns = 0;
-	let disposeScope;
-	effect(() => {
-		trigger.get();
-		outerRuns++;
-		disposeScope ??= scoped(() => {
+	// The list reads trigger inside its own effect and opens the scope there, once per key.
+	const disposeScope = scoped(
+		() => {
 			effect(() => {
 				inner.get();
 				innerRuns++;
 			});
-		});
-	});
+		},
+		() => {
+			outerRuns++;
+			return trigger.get();
+		},
+	);
 
 	inner.set(1);
 	expect([outerRuns, innerRuns]).toEqual([1, 2]);
 
-	trigger.set(1);
+	trigger.set(["kept"]);
 	inner.set(2);
 	expect([outerRuns, innerRuns]).toEqual([2, 3]);
 
@@ -571,7 +581,7 @@ test("scoped() may run inside an effect: what it creates belongs to the scope, n
 	expect(innerRuns).toBe(3);
 });
 
-test("when the function passed to scoped() throws, what it created is disposed", () => {
+test("when the function that opens a scope throws, what it created is disposed", () => {
 	const count = signal(0);
 	let runs = 0;
 
