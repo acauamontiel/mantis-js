@@ -2,7 +2,7 @@
 
 A minimal front-end framework written and maintained by AI agents: signals, Custom Elements in light DOM and
 explicit bindings, with zero runtime dependencies. The source is plain JavaScript (ES modules) in `src/`: no
-TypeScript and no build step, the browser runs the files as written. `src/index.js` is the only public entry.
+TypeScript and no build step, the browser runs the files as written. The whole core is one module, `src/index.js`.
 
 ## Commands
 
@@ -30,7 +30,7 @@ back to the agent once. If it still fails, stop and explain.
 3. No runtime dependencies. A development dependency needs a justification in `docs/spec.md`.
 4. One way to do each thing. Before adding an export, an option or an alternative, stop and ask.
 5. Write the test first. There is no type checker, so a behaviour without a test is unverified. Tests run in a
-   real browser and sit next to the file they test (`foo.test.js`).
+   real browser and sit next to the code, one file per topic (`signals.test.js`).
    Focus the starting element explicitly before sending keys: the first Tab of a fresh page differs by engine.
 6. Errors thrown by the framework say, in one line, what was found and how to fix it.
 7. Target Baseline Widely available with no fallback. Anything newer needs feature detection and a fallback of

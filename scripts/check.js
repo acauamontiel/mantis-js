@@ -82,6 +82,8 @@ async function size() {
 		logLevel: "silent",
 	});
 	const bytes = gzipSync(result.outputFiles[0]?.contents ?? "", { level: 9 }).length;
+	// What a page with no build downloads: the file as written. Reported, not budgeted.
+	const written = gzipSync(readFileSync("src/index.js"), { level: 9 }).length;
 	const external = Object.values(result.metafile.outputs).flatMap((output) =>
 		output.imports.map((entry) => entry.path),
 	);
@@ -93,7 +95,7 @@ async function size() {
 	if (manifest.dependencies !== undefined) problems.push('package.json has a "dependencies" field.');
 	return {
 		ok: problems.length === 0,
-		detail: `${bytes} of ${BUDGET.coreBytes} bytes (minified, gzip -9)`,
+		detail: `${bytes} of ${BUDGET.coreBytes} bytes (minified, gzip -9), ${written} as written`,
 		output: problems.join("\n"),
 		hint: "The core has no runtime dependencies and a fixed size budget. Never raise it; report the measured size instead.",
 	};

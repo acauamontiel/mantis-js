@@ -1,7 +1,10 @@
 # API
 
-Import everything from `mantis-js`; its only entry is `src/index.js`. A page with no bundler maps the name with
-`<script type="importmap">{ "imports": { "mantis-js": "/path/to/mantis-js/src/index.js" } }</script>`.
+Import everything from `mantis-js`: the whole core is one file, `src/index.js`. A page with no bundler maps the
+name with `<script type="importmap">{ "imports": { "mantis-js": "/path/to/mantis-js/src/index.js" } }</script>`
+and then adds `<link rel="modulepreload" href="/path/to/mantis-js/src/index.js">`, so that the core downloads
+together with the page's own modules instead of after them. Keep that order: Firefox ignores an import map that
+comes after a module load or preload has started.
 The source is plain JavaScript: nothing is checked statically, so misuse throws at run time with a one-line
 `[mantis]` message that says what to change. `examples/tabs/` is a complete, tested component.
 
