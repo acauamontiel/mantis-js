@@ -1,8 +1,9 @@
 # API
 
-Import everything from `src/index.js`. The source is plain JavaScript: nothing is checked statically, so misuse
-throws at run time with a one-line `[mantis]` message that says what to change. `examples/tabs/` is a complete,
-tested component.
+Import everything from `mantis-js`; its only entry is `src/index.js`. A page with no bundler maps the name with
+`<script type="importmap">{ "imports": { "mantis-js": "/path/to/mantis-js/src/index.js" } }</script>`.
+The source is plain JavaScript: nothing is checked statically, so misuse throws at run time with a one-line
+`[mantis]` message that says what to change. `examples/tabs/` is a complete, tested component.
 
 ## Signals
 
@@ -54,7 +55,7 @@ behaviour to markup that already exists: it never contains markup and never crea
 ```
 
 ```js
-import { bindClass, bindEvent, bindText, Component, computed, ref, signal } from "../src/index.js";
+import { bindClass, bindEvent, bindText, Component, computed, ref, signal } from "mantis-js";
 
 class XCounter extends Component {
 	static observedAttributes = ["step"];

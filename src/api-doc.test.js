@@ -20,7 +20,7 @@ test("the signals example logs what its comments say", async () => {
 });
 
 test("the component example works on its markup", async () => {
-	await run(counterExample.replace("../src/index.js", api));
+	await run(counterExample.replace("mantis-js", api));
 	document.body.innerHTML = counterMarkup.replace(/<script.*<\/script>/, "");
 	const counter = document.querySelector("x-counter");
 	const output = counter.querySelector("output");

@@ -39,6 +39,7 @@ Approved or made by the maintainer on 2026-11-29 and 30.
 | D16 | Language | Plain JavaScript with no type checker: no transpile step, and 13% fewer tokens than TypeScript. Lint, browser tests and run-time errors carry the verification. | TypeScript, or JSDoc types checked by `tsc`: wrong argument types are rejected before any test runs (28 tokens per bug instead of about 375), for a transpile step and 15% more tokens, or 34% more tokens. |
 | D17 | Development environment | Docker recommended: one `dev` service with the pinned Node and three browser engines. The local Node still works. | Local Node only: Firefox, WebKit and their system libraries on every machine. |
 | D18 | `tabindex` on tab panels | Set by `x-tabs`, because Biome's recommended `noNoninteractiveTabindex` rejects it in the markup. | Disabling the rule for that page: the markup stays complete without script, and the lint gets weaker. |
+| D19 | Distribution | Installable by name: `exports` points at `src/index.js` and only `src/` without tests is packed. The package stays `private`, so it cannot reach npm by accident. A page without a bundler maps the name with an import map. | Publishing to npm: simplest for consumers, but it needs the final name and is hard to undo. |
 
 ## Policies
 
@@ -85,7 +86,7 @@ At the end of Phase 3: 4 vCPUs, wall-clock.
 | What | Measured | Limit |
 |---|---|---|
 | Core: 13 exports and every error message | 2317 bytes | 3000 |
-| `docs/api.md` | 144 lines | 150 |
+| `docs/api.md` | 145 lines | 150 |
 | `check`, warm, 83 tests | 2.0 to 2.4 s | 10 s |
 | `check`, first run after a cold start | 8.4 s locally, 14.9 s in a new container | 10 s |
 | `check:full`, warm, 249 tests on three engines | 4.3 to 5.0 s | none |
