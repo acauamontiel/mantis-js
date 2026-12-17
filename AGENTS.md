@@ -31,7 +31,7 @@ back to the agent once. If it still fails, stop and explain.
 4. One way to do each thing. Before adding an export, an option or an alternative, stop and ask.
 5. Write the test first. There is no type checker, so a behaviour without a test is unverified. Tests run in a
    real browser and sit next to the code, one file per topic (`signals.test.js`).
-   Focus the starting element explicitly before sending keys: the first Tab of a fresh page differs by engine.
+   Focus the element that keys start from, and mount the stop a Tab lands on: engines differ at a document's ends.
 6. Errors thrown by the framework say, in one line, what was found and how to fix it.
 7. Target Baseline Widely available with no fallback. Anything newer needs feature detection and a fallback of
    at most 20 lines, never a polyfill (`docs/spec.md`, Browsers).

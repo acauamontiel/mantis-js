@@ -91,6 +91,8 @@ test("Home and End go to the first and the last tab", async () => {
 });
 
 test("Tab leaves the tab list for the visible panel, and Shift+Tab returns to the selected tab only", async () => {
+	// A stop before the tabs: a Tab that leaves the document moves the focus to the browser, some time later.
+	automatic.host.insertAdjacentHTML("beforebegin", '<button type="button">before</button>');
 	await userEvent.click(automatic.tabs[1]);
 
 	await userEvent.tab();
@@ -100,7 +102,7 @@ test("Tab leaves the tab list for the visible panel, and Shift+Tab returns to th
 	expect(document.activeElement).toBe(automatic.tabs[1]);
 
 	await userEvent.tab({ shift: true });
-	expect(automatic.tabs).not.toContain(document.activeElement);
+	expect(document.activeElement).toBe(automatic.host.previousElementSibling);
 });
 
 test("other keys are left to the browser", async () => {
