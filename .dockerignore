@@ -1,0 +1,5 @@
+# The image only needs the files that decide which dependencies and browsers to install.
+*
+!package.json
+!package-lock.json
+!.npmrc

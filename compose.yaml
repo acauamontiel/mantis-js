@@ -1,0 +1,20 @@
+# Development environment: the pinned Node and the three browser engines, with the repository mounted in.
+# The container serves the demo pages at http://localhost:8080/examples/tabs/
+#
+#   docker compose up -d --build
+#   docker compose exec dev npm ci           # first start, and whenever package-lock.json changes
+#   docker compose exec dev npm run check
+services:
+  dev:
+    build: .
+    init: true
+    ipc: host
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/repo
+      - node_modules:/repo/node_modules
+    command: npm run demo
+
+volumes:
+  node_modules:
