@@ -17,8 +17,9 @@ only measured claims. Open: the prompt's URL works once the rebuild is merged to
 THESIS: One change is one lit point. The page is a hologram of the real task list, a sphere of one point per
 row, that lights the rows the list writes to; it refuses the dark dev-tool hero of a code window over feature cards.
 
-OWN-WORLD: near-black room, a sphere of holo-blue points on a thread of light with a soft glow behind it, writes
-in signal yellow and cyan by kind, red for cost, a spare technical grotesk with tabular mono figures.
+OWN-WORLD: green-black room, a sphere of green points on a thread of light with a soft glow behind it, writes in
+the green of a mantis and the pink of an orchid mantis by kind, a hot orange for cost, a spare technical grotesk
+with tabular mono figures. The user chose this palette from four green variations.
 
 STORY: the visitor sees their own click light one point among 1,000, sees the spheres of React and Vue all red,
 reads the numbers, and copies the prompt.

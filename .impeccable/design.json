@@ -4,140 +4,145 @@
 	"title": "Design System: Mantis",
 	"extensions": {
 		"colorMeta": {
-			"yellow": {
+			"mantis": {
 				"role": "primary",
-				"displayName": "Signal Yellow",
-				"canonical": "oklch(0.9 0.17 100)",
+				"displayName": "Mantis Green",
+				"canonical": "oklch(0.88 0.2 128)",
 				"tonalRamp": [
-					"oklch(0.2 0.04 100)",
-					"oklch(0.32 0.07 100)",
-					"oklch(0.45 0.1 100)",
-					"oklch(0.58 0.13 100)",
-					"oklch(0.7 0.15 100)",
-					"oklch(0.82 0.17 100)",
-					"oklch(0.9 0.17 100)",
-					"oklch(0.96 0.07 100)"
+					"oklch(0.2 0.047 128)",
+					"oklch(0.32 0.082 128)",
+					"oklch(0.45 0.118 128)",
+					"oklch(0.58 0.153 128)",
+					"oklch(0.7 0.176 128)",
+					"oklch(0.82 0.2 128)",
+					"oklch(0.88 0.2 128)",
+					"oklch(0.96 0.082 128)"
 				]
 			},
-			"cyan": {
+			"orchid": {
 				"role": "secondary",
-				"displayName": "Track Cyan",
-				"canonical": "oklch(0.85 0.13 200)",
+				"displayName": "Orchid Pink",
+				"canonical": "oklch(0.78 0.17 350)",
 				"tonalRamp": [
-					"oklch(0.18 0.03 200)",
-					"oklch(0.3 0.06 200)",
-					"oklch(0.42 0.08 200)",
-					"oklch(0.54 0.1 200)",
-					"oklch(0.66 0.12 200)",
-					"oklch(0.76 0.13 200)",
-					"oklch(0.85 0.13 200)",
-					"oklch(0.95 0.05 200)"
+					"oklch(0.18 0.039 350)",
+					"oklch(0.3 0.078 350)",
+					"oklch(0.42 0.105 350)",
+					"oklch(0.54 0.131 350)",
+					"oklch(0.66 0.157 350)",
+					"oklch(0.76 0.17 350)",
+					"oklch(0.78 0.17 350)",
+					"oklch(0.95 0.065 350)"
 				]
 			},
-			"red": {
+			"cost": {
 				"role": "tertiary",
-				"displayName": "Deposit Red",
-				"canonical": "oklch(0.64 0.22 25)",
+				"displayName": "Cost Orange",
+				"canonical": "oklch(0.66 0.21 35)",
 				"tonalRamp": [
-					"oklch(0.18 0.06 25)",
-					"oklch(0.3 0.11 25)",
-					"oklch(0.42 0.16 25)",
-					"oklch(0.53 0.2 25)",
-					"oklch(0.64 0.22 25)",
-					"oklch(0.74 0.16 25)",
-					"oklch(0.85 0.09 25)",
-					"oklch(0.95 0.03 25)"
+					"oklch(0.18 0.057 35)",
+					"oklch(0.3 0.105 35)",
+					"oklch(0.42 0.153 35)",
+					"oklch(0.53 0.191 35)",
+					"oklch(0.66 0.21 35)",
+					"oklch(0.74 0.153 35)",
+					"oklch(0.85 0.086 35)",
+					"oklch(0.95 0.029 35)"
 				]
 			},
 			"vacuum": {
 				"role": "neutral",
 				"displayName": "Vacuum",
-				"canonical": "oklch(0.14 0.02 255)",
+				"canonical": "oklch(0.14 0.02 165)",
 				"tonalRamp": [
-					"oklch(0.14 0.02 255)",
-					"oklch(0.26 0.03 255)",
-					"oklch(0.38 0.035 255)",
-					"oklch(0.5 0.035 255)",
-					"oklch(0.62 0.03 255)",
-					"oklch(0.74 0.025 255)",
-					"oklch(0.86 0.015 255)",
-					"oklch(0.95 0.008 255)"
+					"oklch(0.14 0.02 165)",
+					"oklch(0.26 0.017 165)",
+					"oklch(0.38 0.02 165)",
+					"oklch(0.5 0.02 165)",
+					"oklch(0.62 0.017 165)",
+					"oklch(0.74 0.014 165)",
+					"oklch(0.86 0.009 165)",
+					"oklch(0.95 0.005 165)"
 				]
 			},
 			"chamber": {
 				"role": "neutral",
 				"displayName": "Chamber",
-				"canonical": "oklch(0.18 0.028 255)",
+				"canonical": "oklch(0.18 0.028 165)",
 				"tonalRamp": [
-					"oklch(0.15 0.022 255)",
-					"oklch(0.18 0.028 255)",
-					"oklch(0.3 0.035 255)",
-					"oklch(0.44 0.04 255)",
-					"oklch(0.58 0.035 255)",
-					"oklch(0.72 0.028 255)",
-					"oklch(0.85 0.018 255)",
-					"oklch(0.95 0.008 255)"
+					"oklch(0.15 0.015 165)",
+					"oklch(0.18 0.028 165)",
+					"oklch(0.3 0.025 165)",
+					"oklch(0.44 0.028 165)",
+					"oklch(0.58 0.025 165)",
+					"oklch(0.72 0.02 165)",
+					"oklch(0.85 0.013 165)",
+					"oklch(0.95 0.006 165)"
 				]
 			},
 			"steel": {
 				"role": "neutral",
 				"displayName": "Steel",
-				"canonical": "oklch(0.5 0.06 250)",
+				"canonical": "oklch(0.5 0.06 160)",
 				"tonalRamp": [
-					"oklch(0.16 0.025 250)",
-					"oklch(0.28 0.04 250)",
-					"oklch(0.4 0.055 250)",
-					"oklch(0.5 0.06 250)",
-					"oklch(0.62 0.055 250)",
-					"oklch(0.74 0.045 250)",
-					"oklch(0.86 0.03 250)",
-					"oklch(0.95 0.012 250)"
+					"oklch(0.16 0.025 160)",
+					"oklch(0.28 0.04 160)",
+					"oklch(0.4 0.055 160)",
+					"oklch(0.5 0.06 160)",
+					"oklch(0.62 0.055 160)",
+					"oklch(0.74 0.045 160)",
+					"oklch(0.86 0.03 160)",
+					"oklch(0.95 0.012 160)"
 				]
 			},
 			"steel-dim": {
 				"role": "neutral",
 				"displayName": "Steel Dim",
-				"canonical": "oklch(0.32 0.045 250)",
+				"canonical": "oklch(0.31 0.04 160)",
 				"tonalRamp": [
-					"oklch(0.15 0.022 250)",
-					"oklch(0.24 0.035 250)",
-					"oklch(0.32 0.045 250)",
-					"oklch(0.45 0.05 250)",
-					"oklch(0.58 0.045 250)",
-					"oklch(0.72 0.035 250)",
-					"oklch(0.85 0.022 250)",
-					"oklch(0.95 0.01 250)"
+					"oklch(0.15 0.018 160)",
+					"oklch(0.24 0.028 160)",
+					"oklch(0.31 0.04 160)",
+					"oklch(0.45 0.04 160)",
+					"oklch(0.58 0.036 160)",
+					"oklch(0.72 0.028 160)",
+					"oklch(0.85 0.018 160)",
+					"oklch(0.95 0.008 160)"
 				]
 			},
 			"haze": {
 				"role": "neutral",
 				"displayName": "Haze",
-				"canonical": "oklch(0.8 0.03 250)",
+				"canonical": "oklch(0.82 0.03 140)",
 				"tonalRamp": [
-					"oklch(0.16 0.012 250)",
-					"oklch(0.3 0.02 250)",
-					"oklch(0.44 0.026 250)",
-					"oklch(0.56 0.03 250)",
-					"oklch(0.68 0.03 250)",
-					"oklch(0.8 0.03 250)",
-					"oklch(0.88 0.02 250)",
-					"oklch(0.95 0.01 250)"
+					"oklch(0.16 0.012 140)",
+					"oklch(0.3 0.02 140)",
+					"oklch(0.44 0.026 140)",
+					"oklch(0.56 0.03 140)",
+					"oklch(0.68 0.03 140)",
+					"oklch(0.82 0.03 140)",
+					"oklch(0.88 0.02 140)",
+					"oklch(0.95 0.01 140)"
 				]
 			},
 			"text": {
 				"role": "neutral",
 				"displayName": "Text",
-				"canonical": "oklch(0.94 0.012 250)",
+				"canonical": "oklch(0.95 0.02 120)",
 				"tonalRamp": [
-					"oklch(0.16 0.008 250)",
-					"oklch(0.3 0.012 250)",
-					"oklch(0.44 0.014 250)",
-					"oklch(0.58 0.014 250)",
-					"oklch(0.7 0.014 250)",
-					"oklch(0.82 0.013 250)",
-					"oklch(0.94 0.012 250)",
-					"oklch(0.97 0.006 250)"
+					"oklch(0.16 0.008 120)",
+					"oklch(0.3 0.012 120)",
+					"oklch(0.44 0.014 120)",
+					"oklch(0.58 0.014 120)",
+					"oklch(0.7 0.014 120)",
+					"oklch(0.82 0.013 120)",
+					"oklch(0.95 0.02 120)",
+					"oklch(0.97 0.006 120)"
 				]
+			},
+			"holo": {
+				"role": "neutral",
+				"displayName": "Holo Green",
+				"canonical": "oklch(0.7 0.08 165)"
 			}
 		},
 		"typographyMeta": {
@@ -196,7 +201,7 @@
 			"refersTo": "button-primary",
 			"description": "The one primary action of a view (Copy prompt). site.css sets the capsule, border, weight and inline padding; fill and height come from mantis-ui and are approximated here.",
 			"html": "<button class=\"ds-btn-primary\" type=\"button\">Copy prompt</button>",
-			"css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--yellow, oklch(0.9 0.17 100)); border-radius: 999px; background: var(--yellow, oklch(0.9 0.17 100)); color: var(--vacuum, oklch(0.14 0.02 255)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+			"css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--mantis, oklch(0.88 0.2 128)); border-radius: 999px; background: var(--mantis, oklch(0.88 0.2 128)); color: var(--vacuum, oklch(0.14 0.02 165)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid var(--orchid, oklch(0.78 0.17 350)); outline-offset: 2px; }"
 		},
 		{
 			"name": "Button",
@@ -204,7 +209,7 @@
 			"refersTo": "button",
 			"description": "Every other action: a capsule outlined in Steel. Height and hover come from mantis-ui and are approximated here.",
 			"html": "<button class=\"ds-btn\" type=\"button\">Check a task</button>",
-			"css": ".ds-btn { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 999px; background: transparent; color: var(--m-text, oklch(0.94 0.012 250)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn:hover { background: var(--chamber, oklch(0.18 0.028 255)); } .ds-btn:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+			"css": ".ds-btn { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 160)); border-radius: 999px; background: transparent; color: var(--m-text, oklch(0.95 0.02 120)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn:hover { background: var(--chamber, oklch(0.18 0.028 165)); } .ds-btn:focus-visible { outline: 2px solid var(--orchid, oklch(0.78 0.17 350)); outline-offset: 2px; }"
 		},
 		{
 			"name": "Field",
@@ -212,7 +217,7 @@
 			"refersTo": "field",
 			"description": "A capsule text field on the Vacuum ground with a Steel border. Label layout and height come from mantis-ui and are approximated here.",
 			"html": "<label class=\"ds-field\">New task<input autocomplete=\"off\" /></label>",
-			"css": ".ds-field { display: grid; gap: 0.375rem; color: var(--m-text, oklch(0.94 0.012 250)); font: 1rem Overpass, system-ui, sans-serif; } .ds-field > input { min-height: 2.5rem; padding: 0 1.125rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 999px; background: var(--vacuum, oklch(0.14 0.02 255)); color: inherit; font: inherit; caret-color: var(--yellow, oklch(0.9 0.17 100)); } .ds-field > input:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+			"css": ".ds-field { display: grid; gap: 0.375rem; color: var(--m-text, oklch(0.95 0.02 120)); font: 1rem Overpass, system-ui, sans-serif; } .ds-field > input { min-height: 2.5rem; padding: 0 1.125rem; border: 1px solid var(--steel, oklch(0.5 0.06 160)); border-radius: 999px; background: var(--vacuum, oklch(0.14 0.02 165)); color: inherit; font: inherit; caret-color: var(--mantis, oklch(0.88 0.2 128)); } .ds-field > input:focus-visible { outline: 2px solid var(--orchid, oklch(0.78 0.17 350)); outline-offset: 2px; }"
 		},
 		{
 			"name": "Prompt Bar",
@@ -220,7 +225,7 @@
 			"refersTo": "prompt-bar",
 			"description": "What the visitor hands to their agent, with the key that copies it. The one large rounded container.",
 			"html": "<div class=\"ds-prompt\"><code>Read https://raw.githubusercontent.com/acauamontiel/mantis-js/master/docs/api.md. It is the whole API of Mantis, a front-end framework with no build step. Then build me a task list with it.</code><button type=\"button\">Copy prompt</button></div>",
-			"css": ".ds-prompt { display: flex; align-items: center; gap: 0.75rem; max-inline-size: 38rem; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 1.75rem; background: var(--chamber, oklch(0.18 0.028 255)); color: var(--m-text, oklch(0.94 0.012 250)); } .ds-prompt > code { flex: 1; min-inline-size: 0; font: 0.75rem/1.6 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; } .ds-prompt > button { flex: none; min-inline-size: 8.25rem; min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--yellow, oklch(0.9 0.17 100)); border-radius: 999px; background: var(--yellow, oklch(0.9 0.17 100)); color: var(--vacuum, oklch(0.14 0.02 255)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-prompt > button:hover { filter: brightness(1.06); } .ds-prompt > button:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+			"css": ".ds-prompt { display: flex; align-items: center; gap: 0.75rem; max-inline-size: 38rem; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 160)); border-radius: 1.75rem; background: var(--chamber, oklch(0.18 0.028 165)); color: var(--m-text, oklch(0.95 0.02 120)); } .ds-prompt > code { flex: 1; min-inline-size: 0; font: 0.75rem/1.6 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; } .ds-prompt > button { flex: none; min-inline-size: 8.25rem; min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--mantis, oklch(0.88 0.2 128)); border-radius: 999px; background: var(--mantis, oklch(0.88 0.2 128)); color: var(--vacuum, oklch(0.14 0.02 165)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-prompt > button:hover { filter: brightness(1.06); } .ds-prompt > button:focus-visible { outline: 2px solid var(--orchid, oklch(0.78 0.17 350)); outline-offset: 2px; }"
 		},
 		{
 			"name": "Card",
@@ -228,28 +233,28 @@
 			"refersTo": "card",
 			"description": "A square Chamber surface with a Steel Dim border; it holds the live task list. Padding comes from mantis-ui and is approximated here.",
 			"html": "<article class=\"ds-card\"><p><strong>999</strong> left</p></article>",
-			"css": ".ds-card { padding: 1.5rem; border: 1px solid var(--steel-dim, oklch(0.32 0.045 250)); border-radius: 0; background: var(--chamber, oklch(0.18 0.028 255)); color: var(--haze, oklch(0.8 0.03 250)); font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-card p { margin: 0; } .ds-card strong { color: var(--m-text, oklch(0.94 0.012 250)); }"
+			"css": ".ds-card { padding: 1.5rem; border: 1px solid var(--steel-dim, oklch(0.31 0.04 160)); border-radius: 0; background: var(--chamber, oklch(0.18 0.028 165)); color: var(--haze, oklch(0.82 0.03 140)); font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-card p { margin: 0; } .ds-card strong { color: var(--m-text, oklch(0.95 0.02 120)); }"
 		},
 		{
 			"name": "Navigation",
 			"kind": "nav",
 			"description": "A bar closed by a Steel Dim rule: the name uppercase at 0.08em, capsule links in Haze pushed to the end. Link padding comes from mantis-ui and is approximated here.",
 			"html": "<nav class=\"ds-nav\"><a href=\"#\">Mantis</a><ul><li><a href=\"#\">Costs</a></li><li><a href=\"#\">Run it</a></li><li><a href=\"#\">GitHub</a></li></ul></nav>",
-			"css": ".ds-nav { display: flex; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--steel-dim, oklch(0.32 0.045 250)); background: var(--vacuum, oklch(0.14 0.02 255)); font: 1rem Overpass, system-ui, sans-serif; } .ds-nav > a { color: var(--m-text, oklch(0.94 0.012 250)); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; } .ds-nav > ul { display: flex; flex: 1; gap: 0.25rem; margin: 0; padding: 0; list-style: none; } .ds-nav > ul > :first-child { margin-inline-start: auto; } .ds-nav li > a { display: block; padding: 0.375rem 0.75rem; border-radius: 999px; color: var(--haze, oklch(0.8 0.03 250)); text-decoration: none; } .ds-nav li > a:hover { color: var(--m-text, oklch(0.94 0.012 250)); } .ds-nav a:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+			"css": ".ds-nav { display: flex; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--steel-dim, oklch(0.31 0.04 160)); background: var(--vacuum, oklch(0.14 0.02 165)); font: 1rem Overpass, system-ui, sans-serif; } .ds-nav > a { color: var(--m-text, oklch(0.95 0.02 120)); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; } .ds-nav > ul { display: flex; flex: 1; gap: 0.25rem; margin: 0; padding: 0; list-style: none; } .ds-nav > ul > :first-child { margin-inline-start: auto; } .ds-nav li > a { display: block; padding: 0.375rem 0.75rem; border-radius: 999px; color: var(--haze, oklch(0.82 0.03 140)); text-decoration: none; } .ds-nav li > a:hover { color: var(--m-text, oklch(0.95 0.02 120)); } .ds-nav a:focus-visible { outline: 2px solid var(--orchid, oklch(0.78 0.17 350)); outline-offset: 2px; }"
 		},
 		{
 			"name": "Bars",
 			"kind": "custom",
-			"description": "Energy left in the calorimeter: each bar is as long as its share of the longest, with its value in mono after it. Red for cost, yellow for Mantis.",
+			"description": "Each bar is as long as its share of the longest, with its value in mono after it. Cost Orange for cost, green for Mantis.",
 			"html": "<ul class=\"ds-bars\"><li class=\"ds-is-mantis\"><span>Mantis</span><span class=\"ds-bar\" style=\"--part: 0.084\">5.7 kB</span></li><li><span>Vue</span><span class=\"ds-bar\" style=\"--part: 0.386\">26.3 kB</span></li><li><span>React</span><span class=\"ds-bar\" style=\"--part: 1\">68.1 kB</span></li></ul>",
-			"css": ".ds-bars { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-bars li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; color: var(--haze, oklch(0.8 0.03 250)); } .ds-bar { display: flex; align-items: center; gap: 0.75rem; font: 0.8125rem 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; } .ds-bar::before { flex: none; inline-size: max(0.25rem, calc((100% - 7rem) * var(--part))); block-size: 1.25rem; background: var(--red, oklch(0.64 0.22 25)); content: ''; } .ds-is-mantis { color: var(--m-text, oklch(0.94 0.012 250)); font-weight: 700; } .ds-is-mantis .ds-bar { font-weight: 700; } .ds-is-mantis .ds-bar::before { background: var(--yellow, oklch(0.9 0.17 100)); }"
+			"css": ".ds-bars { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-bars li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; color: var(--haze, oklch(0.82 0.03 140)); } .ds-bar { display: flex; align-items: center; gap: 0.75rem; font: 0.8125rem 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; } .ds-bar::before { flex: none; inline-size: max(0.25rem, calc((100% - 7rem) * var(--part))); block-size: 1.25rem; background: var(--cost, oklch(0.66 0.21 35)); content: ''; } .ds-is-mantis { color: var(--m-text, oklch(0.95 0.02 120)); font-weight: 700; } .ds-is-mantis .ds-bar { font-weight: 700; } .ds-is-mantis .ds-bar::before { background: var(--mantis, oklch(0.88 0.2 128)); }"
 		},
 		{
 			"name": "Sphere",
 			"kind": "custom",
-			"description": "The signature: a sphere of points on a canvas, one per row of the list, joined by a thread of light. A written row is lit in the colour of its binding (yellow class or attribute, cyan text, white list); the spheres of React and Vue are all red.",
+			"description": "The signature: a sphere of points on a canvas, one per row of the list, joined by a thread of light. A written row is lit in the colour of its binding (green class or attribute, pink text, white list); the spheres of React and Vue are all Cost Orange.",
 			"html": "<svg class=\"ds-sphere\" viewBox=\"-110 -110 220 220\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"-89\" r=\"1.6\"/><circle cx=\"-15\" cy=\"-88\" r=\"1.6\"/><circle cx=\"2\" cy=\"-86\" r=\"1.6\"/><circle cx=\"18\" cy=\"-85\" r=\"1.6\"/><circle cx=\"-34\" cy=\"-83\" r=\"1.6\"/><circle cx=\"32\" cy=\"-82\" r=\"1.6\"/><circle cx=\"-11\" cy=\"-80\" r=\"1.6\"/><circle cx=\"-20\" cy=\"-79\" r=\"1.6\"/><circle cx=\"43\" cy=\"-77\" r=\"1.6\"/><circle cx=\"-45\" cy=\"-76\" r=\"1.6\"/><circle cx=\"22\" cy=\"-74\" r=\"1.6\"/><circle cx=\"16\" cy=\"-73\" r=\"1.6\"/><circle cx=\"-48\" cy=\"-71\" r=\"1.6\"/><circle cx=\"56\" cy=\"-70\" r=\"1.6\"/><circle cx=\"-34\" cy=\"-68\" r=\"1.6\"/><circle cx=\"-8\" cy=\"-67\" r=\"1.6\"/><circle cx=\"47\" cy=\"-65\" r=\"1.6\"/><circle cx=\"-63\" cy=\"-64\" r=\"1.6\"/><circle cx=\"46\" cy=\"-62\" r=\"1.6\"/><circle cx=\"-3\" cy=\"-61\" r=\"1.6\"/><circle cx=\"-43\" cy=\"-59\" r=\"1.6\"/><circle cx=\"68\" cy=\"-58\" r=\"1.6\"/><circle cx=\"-58\" cy=\"-56\" r=\"1.6\"/><circle cx=\"16\" cy=\"-55\" r=\"1.6\"/><circle cx=\"36\" cy=\"-53\" r=\"1.6\"/><circle cx=\"-70\" cy=\"-52\" r=\"1.6\"/><circle cx=\"68\" cy=\"-50\" r=\"1.6\"/><circle cx=\"-29\" cy=\"-49\" r=\"1.6\"/><circle cx=\"-26\" cy=\"-47\" r=\"1.6\"/><circle cx=\"69\" cy=\"-46\" r=\"1.6\"/><circle cx=\"-76\" cy=\"-44\" r=\"1.6\"/><circle cx=\"43\" cy=\"-43\" r=\"1.6\"/><circle cx=\"14\" cy=\"-41\" r=\"1.6\"/><circle cx=\"-64\" cy=\"-40\" r=\"1.6\"/><circle cx=\"81\" cy=\"-38\" r=\"1.6\"/><circle cx=\"-56\" cy=\"-37\" r=\"1.6\"/><circle cx=\"0\" cy=\"-35\" r=\"1.6\"/><circle cx=\"56\" cy=\"-34\" r=\"1.6\"/><circle cx=\"-84\" cy=\"-32\" r=\"1.6\"/><circle cx=\"67\" cy=\"-31\" r=\"1.6\"/><circle cx=\"-15\" cy=\"-29\" r=\"1.6\"/><circle cx=\"-46\" cy=\"-28\" r=\"1.6\"/><circle cx=\"83\" cy=\"-26\" r=\"1.6\"/><circle cx=\"-77\" cy=\"-25\" r=\"1.6\"/><circle cx=\"30\" cy=\"-23\" r=\"1.6\"/><circle cx=\"33\" cy=\"-22\" r=\"1.6\"/><circle cx=\"-79\" cy=\"-20\" r=\"1.6\"/><circle cx=\"84\" cy=\"-19\" r=\"1.6\"/><circle cx=\"-45\" cy=\"-17\" r=\"1.6\"/><circle cx=\"-19\" cy=\"-16\" r=\"1.6\"/><circle cx=\"72\" cy=\"-14\" r=\"1.6\"/><circle cx=\"-88\" cy=\"-13\" r=\"1.6\"/><circle cx=\"58\" cy=\"-11\" r=\"1.6\"/><circle cx=\"3\" cy=\"-10\" r=\"1.6\"/><circle cx=\"-63\" cy=\"-8\" r=\"1.6\"/><circle cx=\"90\" cy=\"-7\" r=\"1.6\"/><circle cx=\"-69\" cy=\"-5\" r=\"1.6\"/><circle cx=\"12\" cy=\"-4\" r=\"1.6\"/><circle cx=\"51\" cy=\"-2\" r=\"1.6\"/><circle cx=\"-88\" cy=\"-1\" r=\"1.6\"/><circle cx=\"78\" cy=\"1\" r=\"1.6\"/><circle cx=\"-28\" cy=\"2\" r=\"1.6\"/><circle cx=\"-37\" cy=\"4\" r=\"1.6\"/><circle cx=\"83\" cy=\"5\" r=\"1.6\"/><circle cx=\"-85\" cy=\"7\" r=\"1.6\"/><circle cx=\"42\" cy=\"8\" r=\"1.6\"/><circle cx=\"22\" cy=\"10\" r=\"1.6\"/><circle cx=\"-75\" cy=\"11\" r=\"1.6\"/><circle cx=\"88\" cy=\"13\" r=\"1.6\"/><circle cx=\"-55\" cy=\"14\" r=\"1.6\"/><circle cx=\"-7\" cy=\"16\" r=\"1.6\"/><circle cx=\"65\" cy=\"17\" r=\"1.6\"/><circle cx=\"-88\" cy=\"19\" r=\"1.6\"/><circle cx=\"65\" cy=\"20\" r=\"1.6\"/><circle cx=\"-8\" cy=\"22\" r=\"1.6\"/><circle cx=\"-52\" cy=\"23\" r=\"1.6\"/><circle cx=\"85\" cy=\"25\" r=\"1.6\"/><circle cx=\"-73\" cy=\"26\" r=\"1.6\"/><circle cx=\"23\" cy=\"28\" r=\"1.6\"/><circle cx=\"39\" cy=\"29\" r=\"1.6\"/><circle cx=\"-79\" cy=\"31\" r=\"1.6\"/><circle cx=\"78\" cy=\"32\" r=\"1.6\"/><circle cx=\"-36\" cy=\"34\" r=\"1.6\"/><circle cx=\"-24\" cy=\"35\" r=\"1.6\"/><circle cx=\"71\" cy=\"37\" r=\"1.6\"/><circle cx=\"-80\" cy=\"38\" r=\"1.6\"/><circle cx=\"47\" cy=\"40\" r=\"1.6\"/><circle cx=\"10\" cy=\"41\" r=\"1.6\"/><circle cx=\"-60\" cy=\"43\" r=\"1.6\"/><circle cx=\"78\" cy=\"44\" r=\"1.6\"/><circle cx=\"-55\" cy=\"46\" r=\"1.6\"/><circle cx=\"4\" cy=\"47\" r=\"1.6\"/><circle cx=\"48\" cy=\"49\" r=\"1.6\"/><circle cx=\"-74\" cy=\"50\" r=\"1.6\"/><circle cx=\"61\" cy=\"52\" r=\"1.6\"/><circle cx=\"-17\" cy=\"53\" r=\"1.6\"/><circle cx=\"-35\" cy=\"55\" r=\"1.6\"/><circle cx=\"67\" cy=\"56\" r=\"1.6\"/><circle cx=\"-63\" cy=\"58\" r=\"1.6\"/><circle cx=\"27\" cy=\"59\" r=\"1.6\"/><circle cx=\"22\" cy=\"61\" r=\"1.6\"/><circle cx=\"-57\" cy=\"62\" r=\"1.6\"/><circle cx=\"62\" cy=\"64\" r=\"1.6\"/><circle cx=\"-34\" cy=\"65\" r=\"1.6\"/><circle cx=\"-10\" cy=\"67\" r=\"1.6\"/><circle cx=\"46\" cy=\"68\" r=\"1.6\"/><circle cx=\"-57\" cy=\"70\" r=\"1.6\"/><circle cx=\"38\" cy=\"71\" r=\"1.6\"/><circle cx=\"-1\" cy=\"73\" r=\"1.6\"/><circle cx=\"-34\" cy=\"74\" r=\"1.6\"/><circle cx=\"48\" cy=\"76\" r=\"1.6\"/><circle cx=\"-37\" cy=\"77\" r=\"1.6\"/><circle cx=\"8\" cy=\"79\" r=\"1.6\"/><circle cx=\"21\" cy=\"80\" r=\"1.6\"/><circle cx=\"-36\" cy=\"82\" r=\"1.6\"/><circle cx=\"31\" cy=\"83\" r=\"1.6\"/><circle cx=\"-11\" cy=\"85\" r=\"1.6\"/><circle cx=\"-9\" cy=\"86\" r=\"1.6\"/><circle cx=\"18\" cy=\"88\" r=\"1.6\"/><circle cx=\"-11\" cy=\"89\" r=\"1.6\"/><circle cx=\"38\" cy=\"-30\" r=\"5\" class=\"ds-hit\"/><circle r=\"5\" class=\"ds-core\"/></svg>",
-			"css": ".ds-sphere { display: block; inline-size: min(100%, 16rem); fill: oklch(0.8 0.1 240); filter: drop-shadow(0 0 6px oklch(0.7 0.14 250 / 0.55)); } .ds-sphere .ds-hit { fill: var(--yellow, oklch(0.9 0.17 100)); } .ds-sphere .ds-core { fill: var(--cyan, oklch(0.85 0.13 200)); }"
+			"css": ".ds-sphere { display: block; inline-size: min(100%, 16rem); fill: oklch(0.7 0.08 165); filter: drop-shadow(0 0 6px oklch(0.7 0.08 165 / 0.6)); } .ds-sphere .ds-hit { fill: var(--mantis, oklch(0.88 0.2 128)); } .ds-sphere .ds-core { fill: var(--orchid, oklch(0.78 0.17 350)); }"
 		}
 	],
 	"narrative": {
@@ -264,7 +269,7 @@
 		"rules": [
 			{
 				"name": "The One Meaning Rule",
-				"body": "A signal colour says one thing: yellow is Mantis, cyan is a text write, red is cost.",
+				"body": "A signal colour says one thing: green is Mantis, pink is a text write, orange is cost.",
 				"section": "colors"
 			},
 			{
@@ -290,11 +295,11 @@
 		],
 		"dos": [
 			"Do theme mantis-ui through its `--m-*` tokens and border colours, and leave the rest to the library.",
-			"Do keep yellow for Mantis and the primary action, and separate with a 1px Steel Dim rule or the Chamber tone."
+			"Do keep green for Mantis and the primary action, and separate with a 1px Steel Dim rule or the Chamber tone."
 		],
 		"donts": [
 			"Don't add a light theme, a shadow, a gradient or a second animation.",
-			"Don't use yellow, cyan or red as decoration, or red for anything that is not a cost.",
+			"Don't use green, pink or orange as decoration, or orange for anything that is not a cost.",
 			"Don't round a surface that is neither pressed nor typed in."
 		]
 	}
