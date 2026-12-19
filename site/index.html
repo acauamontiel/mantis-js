@@ -69,12 +69,10 @@
 								<circle r="26" class="pipe" />
 							</g>
 							<path data-ref="walked" class="walked" d="" />
-							<g data-ref="bloom">
-								<path data-ref="node" class="node" d="" />
-								<path data-ref="attr" class="attr" d="" />
-								<path data-ref="text" class="text" d="" />
-								<path data-ref="deposit" class="deposit" d="" />
-							</g>
+							<path data-ref="node" class="node" d="" />
+							<path data-ref="attr" class="attr" d="" />
+							<path data-ref="text" class="text" d="" />
+							<path data-ref="deposit" class="deposit" d="" />
 							<circle r="5" class="vertex" />
 						</svg>
 						<ol data-ref="labels"></ol>
@@ -91,12 +89,10 @@
 						<svg viewBox="-400 -400 800 800" aria-hidden="true">
 							<use href="#detector" />
 							<path data-ref="walked" class="walked" d="" />
-							<g data-ref="bloom">
-								<path data-ref="node" class="node" d="" />
-								<path data-ref="attr" class="attr" d="" />
-								<path data-ref="text" class="text" d="" />
-								<path data-ref="deposit" class="deposit" d="" />
-							</g>
+							<path data-ref="node" class="node" d="" />
+							<path data-ref="attr" class="attr" d="" />
+							<path data-ref="text" class="text" d="" />
+							<path data-ref="deposit" class="deposit" d="" />
 							<circle r="5" class="vertex" />
 						</svg>
 						<div>
@@ -108,12 +104,10 @@
 						<svg viewBox="-400 -400 800 800" aria-hidden="true">
 							<use href="#detector" />
 							<path data-ref="walked" class="walked" d="" />
-							<g data-ref="bloom">
-								<path data-ref="node" class="node" d="" />
-								<path data-ref="attr" class="attr" d="" />
-								<path data-ref="text" class="text" d="" />
-								<path data-ref="deposit" class="deposit" d="" />
-							</g>
+							<path data-ref="node" class="node" d="" />
+							<path data-ref="attr" class="attr" d="" />
+							<path data-ref="text" class="text" d="" />
+							<path data-ref="deposit" class="deposit" d="" />
 							<circle r="5" class="vertex" />
 						</svg>
 						<div>
@@ -241,24 +235,25 @@
 								<td>172</td>
 							</tr>
 							<tr>
+								<th scope="row">The API reference, in tokens</th>
+								<td><strong>1,915</strong></td>
+								<td>372,422</td>
+								<td>57,642</td>
+							</tr>
+							<tr>
 								<th scope="row">The framework's source, in tokens</th>
 								<td><strong>3,099</strong></td>
 								<td>151,480</td>
 								<td>112,235</td>
-							</tr>
-							<tr>
-								<th scope="row">Tokens to write the task list</th>
-								<td>969</td>
-								<td>819</td>
-								<td><strong>624</strong></td>
 							</tr>
 						</tbody>
 					</table>
 					<div class="m-prose">
 						<p>
 							Mantis wins where a page starts, where one thing changes, and in everything a project and an agent
-							have to carry. It ties where a whole list changes at once, and it loses the last row: it takes more
-							tokens to write. Every number is below, and <a href="#measured">you can run it again</a>.
+							have to carry. It ties where a whole list changes at once, and it loses in one place:
+							<a href="#costs">it is the longest of the three to write</a>. Every number is below, and
+							<a href="#measured">you can run it again</a>.
 						</p>
 					</div>
 				</div>
@@ -281,93 +276,93 @@
 							<button data-ref="tab" type="button">Vue</button>
 						</div>
 						<div data-ref="panel">
-							<p class="sum">2 files, 969 tokens, nothing to install.</p>
+							<p class="sum">2 files, nothing to install.</p>
 							<x-source src="./compare/mantis/tasks.js">
 								<details open>
-									<summary><span>tasks.js</span> <span>626 tokens</span></summary>
+									<summary><span>tasks.js</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/mantis/tasks.js">Open tasks.js as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/mantis/index.html">
 								<details>
-									<summary><span>index.html</span> <span>343 tokens</span></summary>
+									<summary><span>index.html</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/mantis/index.html">Open index.html as it is written</a></p>
 								</details>
 							</x-source>
 						</div>
 						<div data-ref="panel" hidden>
-							<p class="sum">5 files, 819 tokens, 46 packages and a build.</p>
+							<p class="sum">5 files, 46 packages and a build.</p>
 							<x-source src="./compare/react/src/App.jsx">
 								<details open>
-									<summary><span>src/App.jsx</span> <span>534 tokens</span></summary>
+									<summary><span>src/App.jsx</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/react/src/App.jsx">Open src/App.jsx as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/react/src/main.jsx">
 								<details>
-									<summary><span>src/main.jsx</span> <span>56 tokens</span></summary>
+									<summary><span>src/main.jsx</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/react/src/main.jsx">Open src/main.jsx as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/react/index.html">
 								<details>
-									<summary><span>index.html</span> <span>87 tokens</span></summary>
+									<summary><span>index.html</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/react/index.html">Open index.html as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/react/package.json">
 								<details>
-									<summary><span>package.json</span> <span>113 tokens</span></summary>
+									<summary><span>package.json</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/react/package.json">Open package.json as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/react/vite.config.js">
 								<details>
-									<summary><span>vite.config.js</span> <span>29 tokens</span></summary>
+									<summary><span>vite.config.js</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/react/vite.config.js">Open vite.config.js as it is written</a></p>
 								</details>
 							</x-source>
 						</div>
 						<div data-ref="panel" hidden>
-							<p class="sum">5 files, 624 tokens, 62 packages and a build.</p>
+							<p class="sum">5 files, 62 packages and a build.</p>
 							<x-source src="./compare/vue/src/App.vue">
 								<details open>
-									<summary><span>src/App.vue</span> <span>381 tokens</span></summary>
+									<summary><span>src/App.vue</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/vue/src/App.vue">Open src/App.vue as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/vue/src/main.js">
 								<details>
-									<summary><span>src/main.js</span> <span>24 tokens</span></summary>
+									<summary><span>src/main.js</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/vue/src/main.js">Open src/main.js as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/vue/index.html">
 								<details>
-									<summary><span>index.html</span> <span>87 tokens</span></summary>
+									<summary><span>index.html</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/vue/index.html">Open index.html as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/vue/package.json">
 								<details>
-									<summary><span>package.json</span> <span>102 tokens</span></summary>
+									<summary><span>package.json</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/vue/package.json">Open package.json as it is written</a></p>
 								</details>
 							</x-source>
 							<x-source src="./compare/vue/vite.config.js">
 								<details>
-									<summary><span>vite.config.js</span> <span>30 tokens</span></summary>
+									<summary><span>vite.config.js</span></summary>
 									<pre><code data-ref="code"></code></pre>
 									<p><a href="./compare/vue/vite.config.js">Open vite.config.js as it is written</a></p>
 								</details>
@@ -539,15 +534,24 @@
 			</section>
 
 			<section>
-				<h2>React is 151,480 tokens your agent never read.</h2>
+				<h2>React's manual is 372,422 tokens. Mantis's is 1,915.</h2>
 				<div class="flow">
 					<div class="m-prose">
 						<p>
 							Your agent does not know React. It remembers it: years of versions, habits and blog posts, blended.
-							Mantis it reads. The complete reference is 1,915 tokens, every example in it is run by a test, and
-							the whole implementation fits in a context window many times over.
+							To read it instead, it would take in 372,422 tokens of reference for React and React DOM, or
+							57,642 for Vue. Mantis it reads whole before it writes a line: the complete reference is 1,915
+							tokens, every example in it is run by a test, and the implementation is 3,099 more.
 						</p>
 					</div>
+					<figure>
+						<figcaption>The API reference, as its source files, in tokens</figcaption>
+						<ul class="bars">
+							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.005">1,915</span></li>
+							<li><span>Vue</span> <span class="bar" style="--part: 0.155">57,642</span></li>
+							<li><span>React</span> <span class="bar" style="--part: 1.0">372,422</span></li>
+						</ul>
+					</figure>
 					<figure>
 						<figcaption>The implementation, as readable source, in tokens</figcaption>
 						<ul class="bars">
@@ -572,7 +576,7 @@
 						<pre><code>[mantis] ref("title") in X-TASKS: expected 1 element with data-ref="title", found 0. Add the attribute, or use refs() for zero or many.</code></pre>
 						<p>
 							The framework is verified the same way it asks to be used. One command lints, runs every test in a
-							real browser and holds the size under 3,000 bytes. It takes under three seconds and answers in
+							real browser and holds the size under 3,000 bytes. It takes a few seconds and answers in
 							ten lines.
 						</p>
 					</div>
@@ -638,6 +642,11 @@
 								minified.
 							</li>
 							<li>
+								The references are the pages as their authors write them, examples included, like
+								<code>docs/api.md</code>: the 91 files of <code>react</code> and <code>react-dom</code> under
+								react.dev/reference on 2026-12-07, and the 29 files of vuejs.org/api on 2026-11-16.
+							</li>
+							<li>
 								Exports are the names of <code>react</code>, <code>react-dom</code> and
 								<code>react-dom/client</code> together, and the names of <code>vue</code>.
 							</li>
@@ -678,7 +687,7 @@
 		<footer>
 			<p>
 				This page is made with mantis-js and mantis-ui, themed here: one HTML file, two stylesheets and four
-				modules as written, under <span data-ref="weight">26</span> kB with gzip, plus two fonts of 63 kB. No build.
+				modules as written, under <span data-ref="weight">27</span> kB with gzip, plus two fonts of 63 kB. No build.
 			</p>
 		</footer>
 	</body>

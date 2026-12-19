@@ -10,4 +10,6 @@ The same task list in Mantis (`mantis/`), React (`react/`) and Vue (`vue/`): sam
 
 React and Vue are installed only here, never in the repository's own `package.json`. Token counts on the page
 come from a tokenizer that is not a dependency: count again with any, and compare the ratios.
+The API references are the Markdown files as written: `docs/api.md` here, `src/content/reference/react` and
+`react-dom` of `reactjs/react.dev` at `3d9862b` (91 files), and `src/api` of `vuejs/docs` at `f66b582` (29 files).
 A change to a file here changes what the page shows: measure again and update the numbers in `site/index.html`.

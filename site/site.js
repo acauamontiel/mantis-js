@@ -160,6 +160,8 @@ const angles = (kind, total) =>
 	);
 const track = (angle, index, reach = FACE) =>
 	`M0 0Q${at(reach * 0.55, angle + (index % 2 ? 0.5 : -0.5))} ${at(reach, angle)}`;
+// Every track has the same length, a little under this: a dash this long draws one from its start.
+const LENGTH = 316;
 const deposit = (angle, index, many) =>
 	`M${at(FACE + 12, angle)}L${at(FACE + (many ? 24 + (index % 4) * 8 : 58), angle)}`;
 
@@ -222,14 +224,18 @@ class XEvent extends Component {
 		for (const fire of refs(this, "fire", HTMLButtonElement))
 			bindEvent(fire, "click", () => document.querySelector("x-chamber")?.fire());
 
-		// The one movement of the page: the tracks of a new event leave the beamline together.
-		const bloom = ref(this, "bloom", SVGGElement);
+		// The one movement of the page: the tracks of a new event are drawn from the beamline, and their deposits
+		// appear when they arrive. A display with walk stays still.
+		const drawn = ["attr", "text", "node"].map((name) => ref(this, name, SVGPathElement));
+		const deposits = ref(this, "deposit", SVGPathElement);
 		effect(() => {
-			if (!last.get() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-			bloom.animate([{ transform: "scale(0.04)" }, { transform: "scale(1)" }], {
-				duration: 700,
-				easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-			});
+			if (!last.get() || walk.get() !== null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+			for (const each of drawn)
+				each.animate(
+					{ strokeDasharray: [LENGTH, LENGTH], strokeDashoffset: [LENGTH, 0] },
+					{ duration: 450, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)" },
+				);
+			deposits.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 520 });
 		});
 	}
 }
