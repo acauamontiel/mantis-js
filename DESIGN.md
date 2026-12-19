@@ -104,8 +104,8 @@ is square (`none`). The prompt bar is the one large rounded container (`prompt`;
 - **Event display:** concentric Steel Dim rings on an 800 unit drawing, tracks curving from the centre to the
   calorimeter face, red deposits outside it. Past 12 writes the tracks thin to hairlines (a shower).
 
-**The One Movement Rule.** The only animation is the tracks of a new event leaving the beamline together (scale 0.04
-to 1, 700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), skipped under reduced motion.
+**The One Movement Rule.** The only animation is the tracks of a new event being drawn from the beamline in the main
+display (450ms), their deposits appearing as they arrive. The other displays stay still. Skipped under reduced motion.
 
 ## Do's and Don'ts
 ### Do:

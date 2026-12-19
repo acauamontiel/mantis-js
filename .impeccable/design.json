@@ -163,9 +163,9 @@
 		"shadows": [],
 		"motion": [
 			{
-				"name": "bloom",
-				"value": "transform: scale(0.04) to scale(1), 700ms cubic-bezier(0.16, 1, 0.3, 1)",
-				"purpose": "The one movement: the tracks of a new event leave the beamline together. Skipped under prefers-reduced-motion."
+				"name": "draw",
+				"value": "stroke-dashoffset from the track length to 0, 450ms cubic-bezier(0.3, 0.7, 0.3, 1); deposits fade in over the last 30% of 520ms",
+				"purpose": "The one movement: the tracks of a new event are drawn from the beamline in the main display. Skipped under prefers-reduced-motion."
 			}
 		],
 		"breakpoints": [
@@ -269,7 +269,7 @@
 			},
 			{
 				"name": "The One Movement Rule",
-				"body": "The only animation is the tracks of a new event leaving the beamline together (scale 0.04 to 1, 700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), skipped under reduced motion.",
+				"body": "The only animation is the tracks of a new event being drawn from the beamline in the main display (450ms), their deposits appearing as they arrive. The other displays stay still. Skipped under reduced motion.",
 				"section": "components"
 			}
 		],

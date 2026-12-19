@@ -27,7 +27,7 @@ FIRST VIEWPORT: provocation headline top left, lead and the prompt bar with its 
 section fills the right half with the live event and its pinned labels; React and Vue as small ring insets.
 
 FORM: challenger scientific-notation-particle-detector-event-display, chosen by the user over the assigned
-direction; seed:147253f02ccdd22a. Signature interaction: checking a task fires an event. Motion: tracks bloom
-from the beamline once per event.
+direction; seed:147253f02ccdd22a. Signature interaction: checking a task fires an event. Motion: tracks are
+drawn from the beamline once per event, in the main display only.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
