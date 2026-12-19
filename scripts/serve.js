@@ -18,6 +18,7 @@ const types = {
 	".png": "image/png",
 	".svg": "image/svg+xml",
 	".vue": "text/plain",
+	".woff2": "font/woff2",
 };
 
 createServer(async (request, response) => {

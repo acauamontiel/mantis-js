@@ -45,11 +45,70 @@ test("the library runs on the core of this repository", () => {
 	expect(Object.getPrototypeOf(customElements.get("m-tabs"))).toBe(Component);
 });
 
-test("the task list in the page has the parts of the one that is measured, and its module", async () => {
-	expect(parts(document.querySelector("x-tasks"))).toEqual(parts(parse(measured).querySelector("x-tasks")));
-	await userEvent.click(document.querySelector('[data-ref="seed"]'));
-	expect(document.querySelector('[data-ref="left"]').textContent).toBe("1000");
+test("the task list in the page has the parts of the one that is measured, and its module", () => {
+	expect(parts(parse(page).querySelector("x-tasks"))).toEqual(parts(parse(measured).querySelector("x-tasks")));
+	// The page fills the list and checks the task in its middle: the display opens on a real event.
+	expect(document.querySelector('[data-ref="left"]').textContent).toBe("999");
 	expect(document.querySelectorAll("x-tasks li .m-checkbox")).toHaveLength(1000);
+});
+
+const tracks = (display, name) => display.querySelector(`[data-ref="${name}"]`).getAttribute("d").split("M").length - 1;
+
+test("checking one task is an event of two writes that touch one row", async () => {
+	const main = document.querySelector("x-event.main");
+	const caption = main.querySelector('[data-ref="caption"]');
+	await expect
+		.poll(() => caption.textContent)
+		.toMatch(/^Event \d+: Task 501 checked\. 2 DOM writes, 1 of 1,000 rows touched\.$/);
+	expect([tracks(main, "attr"), tracks(main, "text"), tracks(main, "node"), tracks(main, "deposit")]).toEqual([
+		1, 1, 0, 2,
+	]);
+	expect(tracks(main, "walked")).toBe(0);
+	// A track leaves the beamline and ends on the face of the calorimeter, 300 units away.
+	const [x, y] = main.querySelector('[data-ref="attr"]').getAttribute("d").split(" ").slice(-2).map(Number);
+	expect(Math.round(Math.hypot(x, y))).toBe(300);
+	expect([...main.querySelectorAll('[data-ref="labels"] li')].map((label) => label.textContent.trim())).toEqual([
+		"bindClass 1 write",
+		"bindText 1 write",
+	]);
+	const [first] = document.querySelectorAll('[data-ref="log"] tr');
+	expect(first.querySelector('[data-ref="name"]').textContent).toBe("Task 501 checked");
+	expect(["writes", "touched", "rows"].map((name) => first.querySelector(`[data-ref="${name}"]`).textContent)).toEqual([
+		"2",
+		"1",
+		"1,000",
+	]);
+});
+
+test("a display with walk draws a track for every row in the list", async () => {
+	const [react] = document.querySelectorAll("x-event[walk]");
+	await expect.poll(() => tracks(react, "walked")).toBe(1000);
+	expect(react.querySelector('[data-ref="rows"]').textContent).toBe("1,000");
+	expect(tracks(react, "attr")).toBe(1);
+});
+
+test("the button of the display checks the next free task, and adding a thousand is a shower", async () => {
+	const main = document.querySelector("x-event.main");
+	const caption = main.querySelector('[data-ref="caption"]');
+	await userEvent.click(main.querySelector('[data-ref="fire"]'));
+	await expect.poll(() => caption.textContent).toContain("Task 502 checked");
+	expect(main.classList.contains("is-shower")).toBe(false);
+	await userEvent.click(document.querySelector('[data-ref="seed"]'));
+	await expect.poll(() => caption.textContent).toContain("1,000 tasks added. 1,001 DOM writes, 1,000 of 2,000 rows");
+	expect(tracks(main, "node")).toBe(1000);
+	expect(main.classList.contains("is-shower")).toBe(true);
+});
+
+test("the prompt is copied, and its button says so", async () => {
+	const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+	const [prompt] = document.querySelectorAll("x-prompt");
+	await userEvent.click(prompt.querySelector("button"));
+	expect(copied.mock.calls[0][0]).toMatch(
+		/^Read https:\/\/raw\.githubusercontent\.com\/acauamontiel\/mantis-js\/\S+\/docs\/api\.md\. /,
+	);
+	expect(copied.mock.calls[0][0]).not.toMatch(/\s{2}/);
+	await expect.poll(() => prompt.querySelector("button").textContent).toBe("Copied");
+	copied.mockRestore();
 });
 
 test("every source the page names is shown", async () => {
@@ -73,7 +132,8 @@ test("the error the page quotes is the one the framework throws", () => {
 	const quoted = [...document.querySelectorAll(".m-prose > pre > code")].find((code) =>
 		code.textContent.startsWith("[mantis]"),
 	);
-	expect(() => ref(document.querySelector("x-tasks"), "title", HTMLElement)).toThrow(quoted.textContent);
+	// A task list with nothing in it: the part the message names is not there.
+	expect(() => ref(document.createElement("x-tasks"), "title", HTMLElement)).toThrow(quoted.textContent);
 });
 
 test("the page weighs less than it says", async () => {

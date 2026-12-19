@@ -1,83 +1,105 @@
-/* The landing page. The look is mantis-ui's: this sheet lays the page out and draws what the library does not have,
-   the bars and the files that open. It is outside a layer, so it wins over the library's. */
-:root {
-	--gutter: clamp(1rem, 5vw, 4rem);
-	--tint: color-mix(in oklab, currentColor 9%, transparent);
-	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+/* The landing page: a collider event display. mantis-ui draws the controls; this sheet themes it through its
+   tokens, lays the page out and draws the detector. It is outside a layer, so it wins over the library's. */
+@font-face {
+	font-family: Overpass;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./fonts/overpass-latin.woff2") format("woff2");
+}
 
-	scrollbar-color: var(--m-text) var(--m-surface);
+@font-face {
+	font-family: "Martian Mono";
+	font-weight: 100 800;
+	font-display: swap;
+	src: url("./fonts/martian-mono-latin.woff2") format("woff2");
+}
+
+:root {
+	color-scheme: dark;
+
+	/* The vacuum, the steel of the detector, and what crosses it: two kinds of track and the energy they leave. */
+	--vacuum: oklch(0.14 0.02 255);
+	--chamber: oklch(0.18 0.028 255);
+	--steel: oklch(0.5 0.06 250);
+	--steel-dim: oklch(0.32 0.045 250);
+	--haze: oklch(0.8 0.03 250);
+	--yellow: oklch(0.9 0.17 100);
+	--cyan: oklch(0.85 0.13 200);
+	--red: oklch(0.64 0.22 25);
+
+	--m-surface: var(--vacuum);
+	--m-text: oklch(0.94 0.012 250);
+	--m-accent: var(--yellow);
+	--m-on-accent: var(--vacuum);
+	--m-radius: 0px;
+	--m-button-radius: 999px;
+	--m-field-radius: 999px;
+
+	--gutter: clamp(1rem, 4vw, 3.5rem);
+	--mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+
+	scrollbar-color: var(--steel) var(--vacuum);
+	accent-color: var(--yellow);
+	caret-color: var(--yellow);
 }
 
 ::selection {
-	background: var(--m-accent);
-	color: var(--m-on-accent);
+	background: var(--yellow);
+	color: var(--vacuum);
+}
+
+:focus-visible {
+	outline-color: var(--cyan);
 }
 
 body {
 	margin: 0;
+	font-family: Overpass, system-ui, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.55;
 }
 
 h1,
 h2 {
 	margin: 0;
-	font-weight: 700;
 	text-wrap: balance;
 }
 
 h1 {
-	max-inline-size: 19ch;
-	font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4rem);
-	line-height: 1.04;
-	letter-spacing: -0.035em;
+	font-size: clamp(2.5rem, 1.3rem + 4vw, 4.25rem);
+	font-weight: 800;
+	line-height: 1.02;
+	letter-spacing: -0.025em;
 }
 
 h2 {
-	max-inline-size: 14ch;
-	font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-	line-height: 1.12;
+	max-inline-size: 15ch;
+	font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.75rem);
+	font-weight: 700;
+	line-height: 1.08;
 	letter-spacing: -0.02em;
 }
 
 code,
-pre {
+pre,
+output,
+figcaption,
+caption {
 	font-family: var(--mono);
+	font-size: 0.8125rem;
 }
 
-.m-navbar {
-	padding: var(--m-space-2) var(--gutter);
-}
+a {
+	text-decoration-color: var(--steel);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
 
-/* The links of the bar sit at its end, and stay in reach when they do not fit. */
-:where(.m-navbar) > ul > :first-child {
-	margin-inline-start: auto;
-}
-
-/* Every section is a row of the sheet: its heading in the first column, what proves it in the second. */
-section {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: 2rem clamp(2rem, 6vw, 6rem);
-	padding: clamp(3rem, 8vw, 6.5rem) var(--gutter);
-	border-block-end: 1px solid;
-	scroll-margin-block-start: 1rem;
-
-	> * {
-		min-inline-size: 0;
+	&:where(:hover) {
+		text-decoration-color: var(--yellow);
 	}
 }
 
-@media (min-width: 62rem) {
-	section {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
-	}
-
-	.hero {
-		grid-template-columns: minmax(0, 8fr) minmax(0, 6fr);
-		align-items: end;
-	}
-}
-
-.flow {
+:where(.flow) {
 	max-inline-size: 46rem;
 
 	> * {
@@ -89,18 +111,495 @@ section {
 	}
 }
 
+:where(.m-prose) {
+	color: var(--haze);
+
+	strong,
+	a,
+	code {
+		color: var(--m-text);
+	}
+
+	> pre {
+		border-color: var(--steel-dim);
+		background: var(--chamber);
+		color: var(--m-text);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* mantis-ui, themed: steel lines where the library draws ink, capsules for what is pressed or typed in. */
+:where(.m-navbar) {
+	padding: var(--m-space-2) var(--gutter);
+	border-color: var(--steel-dim);
+
+	> [href]:first-child {
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	/* The links sit at the end of the bar, and stay in reach when they do not fit. */
+	> ul > :first-child {
+		margin-inline-start: auto;
+	}
+
+	> ul > li > a {
+		border-radius: 999px;
+		color: var(--haze);
+
+		&:where(:hover) {
+			color: var(--m-text);
+		}
+	}
+
+	/* A narrow bar keeps what fits whole: the name, the proof and the code. */
+	@media (max-width: 39.99rem) {
+		> ul > :where(:nth-child(-n + 3)) {
+			display: none;
+		}
+
+		> ul > :nth-child(4) {
+			margin-inline-start: auto;
+		}
+	}
+}
+
+.m-button {
+	padding-inline: 1.25rem;
+	border-color: var(--steel);
+	font-weight: 600;
+
+	&[data-variant="primary"] {
+		border-color: var(--yellow);
+	}
+}
+
+.m-field > input {
+	padding-inline: 1.125rem;
+	border-color: var(--steel);
+	background: var(--vacuum);
+}
+
+.m-checkbox > [type="checkbox"]:not(:checked) {
+	border-color: var(--steel);
+}
+
+.m-card {
+	border-color: var(--steel-dim);
+	background: var(--chamber);
+}
+
+.m-alert {
+	border-color: var(--steel);
+}
+
+:where(.m-table) {
+	> caption {
+		color: var(--haze);
+		font-weight: 400;
+	}
+
+	> * > tr > :is(th, td) {
+		border-color: var(--steel-dim);
+	}
+
+	> thead > tr > th {
+		color: var(--haze);
+		font-size: 0.875rem;
+	}
+
+	> thead > tr > th:not(:first-child) {
+		white-space: normal;
+	}
+
+	> * > tr > :is(th, td):not(:first-child) {
+		padding-inline: var(--m-space-4) 0;
+		font-family: var(--mono);
+		font-size: 0.8125rem;
+		text-align: end;
+		white-space: nowrap;
+	}
+
+	> tbody > tr > td {
+		color: var(--haze);
+		line-height: 1.75;
+	}
+
+	strong {
+		color: var(--m-text);
+		font-weight: 700;
+	}
+
+	/* One row is isolated and the rest keep still. */
+	> tbody > tr:where(:hover) > * {
+		background: var(--chamber);
+	}
+}
+
+:where(m-tabs > [data-ref="list"]) {
+	color: var(--steel);
+
+	> [data-ref="tab"] {
+		color: var(--haze);
+
+		&[aria-selected="true"] {
+			color: var(--m-text);
+		}
+	}
+}
+
+/* The page. Every section is a layer of the detector: its heading in the first column, its proof in the second. */
+section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2rem clamp(2rem, 5vw, 5rem);
+	padding: clamp(3.5rem, 8vw, 6.5rem) var(--gutter);
+	border-block-end: 1px solid var(--steel-dim);
+	scroll-margin-block-start: 1rem;
+}
+
+.hero {
+	gap: 2rem clamp(2rem, 4vw, 4rem);
+	padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+}
+
 .lead {
-	margin-block-start: 1.75rem;
+	max-inline-size: 34rem;
+	margin-block: 1.5rem 1.75rem;
 	font-size: 1.1875rem;
 }
 
-/* The task list that runs in the page: the library draws its controls, this places them. */
-x-tasks {
+/* On one column the event comes right after the headline and the prompt. */
+@media (max-width: 61.99rem) {
+	.pitch {
+		display: contents;
+	}
+
+	.pitch > x-prompt {
+		order: 1;
+	}
+
+	.hero > .main {
+		order: 2;
+	}
+
+	/* What Mantis is stays under the headline; the case against the others comes after the event. */
+	.pitch > .lead {
+		display: contents;
+
+		> p {
+			margin: 0;
+		}
+
+		> :first-child {
+			order: 3;
+		}
+	}
+
+	.others {
+		order: 4;
+	}
+}
+
+@media (min-width: 62rem) {
+	section {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+	}
+
+	.hero {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		grid-template-rows: 1fr auto;
+		align-items: start;
+		box-sizing: border-box;
+		min-block-size: calc(100svh - 4.125rem);
+	}
+
+	.hero > .main {
+		grid-area: 1 / 2 / 3 / 3;
+		align-self: center;
+	}
+
+	.others {
+		align-self: end;
+	}
+}
+
+/* The prompt: what the visitor hands to their agent, and the key that copies it. */
+:where(x-prompt) {
+	display: flex;
+	align-items: center;
+	gap: var(--m-space-3);
+	max-inline-size: 38rem;
+	padding: var(--m-space-2) var(--m-space-2) var(--m-space-2) 1.25rem;
+	border: 1px solid var(--steel);
+	border-radius: 1.75rem;
+	background: var(--chamber);
+
+	> code {
+		flex: 1;
+		min-inline-size: 0;
+		font-size: 0.75rem;
+		line-height: 1.6;
+		overflow-wrap: anywhere;
+	}
+
+	> button {
+		flex: none;
+		min-inline-size: 8.25rem;
+	}
+
+	/* On a narrow screen the address keeps a whole line and the key goes under it. */
+	@media (max-width: 40rem) {
+		flex-direction: column;
+		align-items: stretch;
+		padding: var(--m-space-4);
+		border-radius: 1.25rem;
+	}
+}
+
+/* The display. Lengths in the drawing are in its own units, 800 across: --line is a hairline at each size. */
+:where(x-event) {
+	display: block;
+	--line: 1.2;
+
+	svg {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		overflow: visible;
+		fill: none;
+	}
+
+	path {
+		stroke-linecap: round;
+	}
+}
+
+:where(#detector) {
+	circle {
+		stroke: var(--steel-dim);
+		stroke-width: var(--line);
+	}
+
+	.muon {
+		stroke-width: 9;
+		stroke-dasharray: 134 16.8;
+	}
+
+	.face {
+		stroke: var(--steel);
+		stroke-width: calc(var(--line) * 1.6);
+	}
+
+	.hadron {
+		stroke-width: 24;
+		stroke-dasharray: 64 6.69;
+	}
+
+	.cells {
+		stroke-width: 10;
+		stroke-dasharray: 31 4.78;
+	}
+
+	.pipe {
+		fill: var(--chamber);
+		stroke: var(--steel);
+	}
+}
+
+.walked {
+	stroke: var(--red);
+	stroke-width: calc(var(--line) * 0.8);
+	opacity: 0.55;
+}
+
+.attr,
+.text,
+.node {
+	stroke-width: calc(var(--line) * 2.6);
+}
+
+.attr {
+	stroke: var(--yellow);
+}
+
+.text {
+	stroke: var(--cyan);
+}
+
+.node {
+	stroke: var(--m-text);
+}
+
+.deposit {
+	stroke: var(--red);
+	stroke-width: 26;
+	stroke-linecap: butt;
+}
+
+:where(.is-shower) {
+	.attr,
+	.text,
+	.node {
+		stroke-width: var(--line);
+	}
+
+	/* A thousand tracks: dense at the beamline, apart at the calorimeter, and the one text write on top. */
+	.node {
+		stroke-width: calc(var(--line) * 0.6);
+		opacity: 0.4;
+	}
+
+	.deposit {
+		stroke-width: 4;
+	}
+}
+
+.vertex {
+	fill: var(--m-text);
+}
+
+:where(.display) {
+	position: relative;
+	/* The whole ring, its caption and its button stay in one screen. */
+	max-inline-size: min(44rem, 100svh - 19rem);
+	margin-inline: auto;
+
+	> ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--m-space-2) var(--m-space-4);
+		margin: var(--m-space-4) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: grid;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		line-height: 1.5;
+		color: var(--haze);
+		white-space: nowrap;
+	}
+
+	li code {
+		font-size: inherit;
+		color: var(--m-text);
+	}
+
+	[data-kind="class"] code,
+	[data-kind="attr"] code {
+		color: var(--yellow);
+	}
+
+	[data-kind="text"] code {
+		color: var(--cyan);
+	}
+}
+
+/* Where there is room, each label is pinned to the place of its tracks on the calorimeter. */
+@media (min-width: 48rem) {
+	.display > ol {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		pointer-events: none;
+	}
+
+	.display li {
+		position: absolute;
+		inset-inline-start: var(--x);
+		inset-block-start: var(--y);
+		padding: 0.125rem 0.5rem;
+		background: var(--vacuum);
+		translate: 0 -50%;
+
+		&.is-end {
+			translate: -100% -50%;
+			text-align: end;
+		}
+	}
+}
+
+:where(.main) {
+	> p {
+		margin-block: var(--m-space-4) var(--m-space-3);
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		line-height: 1.6;
+		color: var(--haze);
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	> .measured {
+		margin-block-start: calc(-1 * var(--m-space-2));
+		color: var(--m-text);
+	}
+
+	> button {
+		display: block;
+		margin-inline: auto;
+	}
+}
+
+/* The same event in the other two: every row they render again is a red track. */
+:where(.others) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: var(--m-space-5);
+
+	x-event {
+		display: grid;
+		grid-template-columns: 8.5rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--m-space-3);
+		--line: 5;
+	}
+
+	p {
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--haze);
+		text-wrap: balance;
+	}
+
+	.measured {
+		margin-block-start: var(--m-space-2);
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		color: var(--m-text);
+	}
+
+	strong {
+		color: var(--m-text);
+	}
+
+	output {
+		color: var(--m-text);
+	}
+
+	/* A thousand tracks stay tracks at this size. */
+	.walked {
+		stroke-width: 1.6;
+	}
+}
+
+/* The task list: the library draws its controls, this places them. */
+x-chamber {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--m-space-5);
+}
+
+:where(x-tasks) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--m-space-2);
-	margin-block-start: var(--m-space-4);
 
 	form {
 		display: grid;
@@ -111,11 +610,13 @@ x-tasks {
 	}
 
 	ul {
+		position: relative;
 		inline-size: 100%;
-		max-block-size: 13.5rem;
-		margin: 0;
+		max-block-size: 15rem;
+		margin: var(--m-space-2) 0 0;
 		padding: 0;
 		overflow-y: auto;
+		border-block: 1px solid var(--steel-dim);
 		list-style: none;
 		scrollbar-width: thin;
 	}
@@ -124,161 +625,196 @@ x-tasks {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--m-space-2);
-		padding: var(--m-space-1) var(--m-space-1) var(--m-space-1) 0;
-		border-block-end: 1px solid;
+		gap: var(--m-space-3);
+		padding: var(--m-space-1) var(--m-space-2) var(--m-space-1) 0;
+		border-block-end: 1px solid var(--steel-dim);
+
+		&:where(:last-child) {
+			border-block-end: 0;
+		}
+
+		> button {
+			min-block-size: 2rem;
+			font-size: 0.875rem;
+		}
 	}
 
 	li.is-done span {
+		color: var(--haze);
 		text-decoration: line-through;
 	}
 
-	p {
+	> p {
 		inline-size: 100%;
-		margin: 0;
-		font-variant-numeric: tabular-nums;
+		margin: var(--m-space-2) 0;
+		color: var(--haze);
 	}
 
 	output {
+		color: var(--m-text);
 		font-weight: 700;
 	}
 }
 
+/* A summary line over the files of a version, and each file as a disclosure. */
 .sum {
 	margin-block: var(--m-space-4);
-	font-weight: 500;
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+	color: var(--haze);
 }
 
-/* A file of a version: its name and its size, and under them its text. The library has nothing that opens in place. */
-x-source {
+:where(x-source) {
 	display: block;
-	margin-block-end: var(--m-space-2);
+	border-block-end: 1px solid var(--steel-dim);
 
 	summary {
 		display: flex;
 		align-items: center;
-		gap: var(--m-space-3);
-		min-block-size: 2.5rem;
-		padding-inline: var(--m-space-3);
-		border: 1px solid;
+		justify-content: space-between;
+		gap: var(--m-space-4);
+		padding-block: var(--m-space-3);
 		font-family: var(--mono);
-		font-size: 0.875rem;
+		font-size: 0.8125rem;
 		cursor: pointer;
+		list-style: none;
 
-		&:hover {
-			background: var(--tint);
-		}
-
-		/* The mark of a disclosure, drawn: it points down when the file is open. */
-		&::before {
-			content: "";
-			inline-size: 0.4375rem;
-			block-size: 0.4375rem;
-			border: solid;
-			border-width: 0 1px 1px 0;
-			rotate: -45deg;
+		&::-webkit-details-marker {
+			display: none;
 		}
 
 		> :last-child {
-			margin-inline-start: auto;
+			color: var(--haze);
+		}
+
+		/* A chevron drawn with two lines: it turns when the file opens. */
+		> :first-child::before {
+			display: inline-block;
+			inline-size: 0.4375rem;
+			block-size: 0.4375rem;
+			margin-inline-end: var(--m-space-3);
+			border: solid var(--steel);
+			border-width: 0 1.5px 1.5px 0;
+			rotate: -45deg;
+			translate: 0 -0.125rem;
+			content: "";
 		}
 	}
 
-	[open] > summary::before {
+	[open] > summary > :first-child::before {
 		rotate: 45deg;
-		translate: 0 -0.125rem;
 	}
 
 	pre {
+		max-block-size: 26rem;
 		margin: 0;
-		padding: var(--m-space-3);
-		border: 1px solid;
-		border-block-start: 0;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
+		padding: var(--m-space-4);
+		overflow: auto;
+		background: var(--chamber);
+		font-size: 0.75rem;
+		line-height: 1.65;
 		tab-size: 2;
+		scrollbar-width: thin;
 	}
 
 	p {
-		margin: 0;
-		padding: 0.375rem var(--m-space-3);
-		border: 1px solid;
-		border-block-start: 0;
+		margin-block: var(--m-space-2) var(--m-space-4);
 		font-size: 0.875rem;
 	}
 }
 
-/* Numbers of a table end where the next row's do. */
-.m-table {
-	:is(th, td):not(:first-child) {
-		padding-inline: var(--m-space-4) 0;
-		text-align: end;
-		white-space: nowrap;
-	}
-
-	strong {
-		font-weight: 700;
-	}
-}
-
-/* Bars: each is a frame as long as its share of the longest; the one of Mantis is filled, like a choice that is made. */
+/* Bars: energy left in the calorimeter. Each is as long as its share of the longest; the one of Mantis is the
+   colour of its tracks. */
 figure {
 	margin-inline: 0;
 }
 
 figcaption {
-	margin-block-end: var(--m-space-2);
-	font-weight: 500;
+	margin-block-end: var(--m-space-3);
+	color: var(--haze);
 }
 
-.bars {
+:where(.bars) {
 	display: grid;
-	gap: 0.375rem;
+	gap: var(--m-space-2);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-variant-numeric: tabular-nums;
 
 	li {
 		display: grid;
-		grid-template-columns: 4rem minmax(0, 1fr);
+		grid-template-columns: 4.5rem minmax(0, 1fr);
 		align-items: center;
-		gap: var(--m-space-3);
+		color: var(--haze);
 	}
 
 	.bar {
 		display: flex;
 		align-items: center;
-		gap: var(--m-space-2);
+		gap: var(--m-space-3);
+		font-family: var(--mono);
+		font-size: 0.8125rem;
 		white-space: nowrap;
 
 		&::before {
-			content: "";
 			flex: none;
-			box-sizing: border-box;
-			inline-size: max(3px, var(--part) * (100% - 5.5rem));
-			block-size: 1.5rem;
-			border: 1px solid;
+			inline-size: max(0.25rem, calc((100% - 7rem) * var(--part)));
+			block-size: 1.25rem;
+			background: var(--red);
+			content: "";
 		}
 	}
 
 	.is-mantis {
+		color: var(--m-text);
 		font-weight: 700;
-	}
 
-	.is-mantis .bar::before {
-		background: var(--m-accent);
+		.bar::before {
+			background: var(--yellow);
+		}
 	}
 }
 
-footer {
-	padding: 2rem var(--gutter) 3rem;
-	font-size: 0.9375rem;
+/* The close: the detector at rest, waiting for the next event. */
+.close {
+	align-items: center;
+	border-block-end: 0;
+
+	h2 {
+		max-inline-size: 17ch;
+		margin-block-end: 2rem;
+		font-size: clamp(2.25rem, 1.3rem + 3.4vw, 3.75rem);
+		font-weight: 800;
+		line-height: 1.02;
+	}
+}
+
+.rest {
+	--line: 2.4;
+
+	display: block;
+	inline-size: min(100%, 24rem);
+	block-size: auto;
+	margin-inline: auto;
+	fill: none;
+}
+
+@media (min-width: 62rem) {
+	.close {
+		grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+	}
+}
+
+:where(footer) {
+	padding: var(--m-space-5) var(--gutter);
+	border-block-start: 1px solid var(--steel-dim);
+	font-family: var(--mono);
+	font-size: 0.75rem;
+	line-height: 1.7;
+	color: var(--haze);
 
 	p {
-		max-inline-size: 46rem;
+		max-inline-size: 60rem;
 		margin: 0;
 	}
 }
