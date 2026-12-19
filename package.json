@@ -33,6 +33,7 @@
 		"@biomejs/biome": "2.6.9",
 		"@vitest/browser-playwright": "5.1.2",
 		"esbuild": "0.28.2",
+		"mantis-ui": "github:acauamontiel/mantis-ui#cd93c0ee47474e864605ab2922f90ed945a5cc59",
 		"playwright": "1.63.0",
 		"vitest": "5.1.2"
 	}

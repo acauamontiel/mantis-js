@@ -1,40 +1,20 @@
-/* The landing page. It follows the look of mantis-ui: one sheet of paper and ink, and one accent for what is chosen. */
+/* The landing page. The look is mantis-ui's: this sheet lays the page out and draws what the library does not have,
+   the bars and the files that open. It is outside a layer, so it wins over the library's. */
 :root {
-	color-scheme: light dark;
-	--surface: light-dark(oklch(0.985 0.004 110), oklch(0.235 0.035 158));
-	--text: light-dark(oklch(0.235 0.035 158), oklch(0.96 0.012 110));
-	--accent: oklch(0.85 0.19 132);
-	--on-accent: oklch(0.235 0.035 158);
-	--tint: color-mix(in oklab, currentColor 9%, transparent);
 	--gutter: clamp(1rem, 5vw, 4rem);
+	--tint: color-mix(in oklab, currentColor 9%, transparent);
 	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-	background: var(--surface);
-	color: var(--text);
-	font:
-		1.0625rem / 1.55 system-ui,
-		sans-serif;
-	scrollbar-color: var(--text) var(--surface);
+	scrollbar-color: var(--m-text) var(--m-surface);
 }
 
 ::selection {
-	background: var(--accent);
-	color: var(--on-accent);
-}
-
-:focus-visible {
-	outline: 2px solid var(--text);
-	outline-offset: 2px;
+	background: var(--m-accent);
+	color: var(--m-on-accent);
 }
 
 body {
 	margin: 0;
-}
-
-a {
-	color: inherit;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.25em;
 }
 
 h1,
@@ -52,63 +32,24 @@ h1 {
 }
 
 h2 {
+	max-inline-size: 14ch;
 	font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
 	line-height: 1.12;
 	letter-spacing: -0.02em;
 }
 
-p,
-ul,
-figure,
-table,
-pre {
-	margin-block: 0 1.25rem;
-}
-
 code,
 pre {
 	font-family: var(--mono);
-	font-size: 0.875em;
 }
 
-/* The bar at the top: the name and three links over one line. */
-.top {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.5rem 1.5rem;
-	padding: 0.75rem var(--gutter);
-	border-block-end: 1px solid;
+.m-navbar {
+	padding: var(--m-space-2) var(--gutter);
+}
 
-	nav {
-		display: flex;
-		gap: 0.25rem;
-	}
-
-	a {
-		display: grid;
-		place-items: center;
-		min-block-size: 2.5rem;
-		padding-inline: 0.75rem;
-		font-weight: 500;
-		text-decoration: none;
-
-		&:hover {
-			background: var(--tint);
-		}
-	}
-
-	.name {
-		padding-inline: 0;
-		font-weight: 700;
-		font-size: 1.25rem;
-		letter-spacing: -0.02em;
-
-		&:hover {
-			background: none;
-		}
-	}
+/* The links of the bar sit at its end. */
+:where(.m-navbar) > ul {
+	justify-content: flex-end;
 }
 
 /* Every section is a row of the sheet: its heading in the first column, what proves it in the second. */
@@ -120,22 +61,13 @@ section {
 	border-block-end: 1px solid;
 	scroll-margin-block-start: 1rem;
 
-	> h2 {
-		max-inline-size: 14ch;
-	}
-
-	> div {
+	> * {
 		min-inline-size: 0;
-		max-inline-size: 46rem;
-	}
-
-	> div > :last-child {
-		margin-block-end: 0;
 	}
 }
 
 @media (min-width: 62rem) {
-	section:not(.hero) {
+	section {
 		grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
 	}
 
@@ -145,90 +77,37 @@ section {
 	}
 }
 
+.flow {
+	max-inline-size: 46rem;
+
+	> * {
+		margin-block: 0 var(--m-space-5);
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}
+
 .lead {
-	max-inline-size: 38rem;
-	margin-block: 1.75rem;
+	margin-block-start: 1.75rem;
 	font-size: 1.1875rem;
 }
 
-.actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem;
-	margin: 0;
-}
-
-/* A control is a frame of ink with no fill at rest; the accent fills the primary action alone. */
-/* In :where(), so that the task list and the primary action change it with any selector. */
-:where(.action, x-tasks button) {
-	display: inline-grid;
-	place-items: center;
-	box-sizing: border-box;
-	min-block-size: 2.5rem;
-	padding: 0 1rem;
-	border: 1px solid;
-	background: none;
-	color: inherit;
-	font: inherit;
-	font-weight: 500;
-	text-decoration: none;
-	cursor: pointer;
-
-	&:where(:hover) {
-		background: var(--tint);
-	}
-}
-
-.action.is-primary {
-	border-color: var(--text);
-	background: var(--accent);
-	color: var(--on-accent);
-
-	&:hover {
-		background: color-mix(in oklab, var(--on-accent) 12%, var(--accent));
-	}
-}
-
-/* The task list that runs in the page. Its markup is the measured one, so it is styled by element. */
-.demo {
-	border: 1px solid;
-}
-
-.demo-note {
-	margin: 0;
-	padding: 0.5rem 1rem;
-	border-block-end: 1px solid;
-	font-size: 0.875rem;
-}
-
+/* The task list that runs in the page: the library draws its controls, this places them. */
 x-tasks {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 1rem;
+	gap: var(--m-space-2);
+	margin-block-start: var(--m-space-4);
 
 	form {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 0.25rem 0.5rem;
+		align-items: end;
+		gap: var(--m-space-2);
 		inline-size: 100%;
-	}
-
-	form label {
-		grid-column: 1 / -1;
-		font-weight: 500;
-	}
-
-	input:not([type]) {
-		box-sizing: border-box;
-		min-block-size: 2.5rem;
-		padding: 0 0.75rem;
-		border: 1px solid;
-		border-radius: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
 	}
 
 	ul {
@@ -245,38 +124,13 @@ x-tasks {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.25rem 0.25rem 0.25rem 0;
+		gap: var(--m-space-2);
+		padding: var(--m-space-1) var(--m-space-1) var(--m-space-1) 0;
 		border-block-end: 1px solid;
-	}
-
-	li label {
-		display: flex;
-		flex: 1;
-		align-items: center;
-		gap: 0.5rem;
-		min-block-size: 2rem;
 	}
 
 	li.is-done span {
 		text-decoration: line-through;
-	}
-
-	[type="checkbox"] {
-		inline-size: 1.125rem;
-		block-size: 1.125rem;
-		margin: 0;
-		accent-color: var(--accent);
-	}
-
-	li button {
-		min-block-size: 2rem;
-		padding-inline: 0.625rem;
-		border-style: none;
-		font-size: 0.875rem;
-		font-weight: 400;
-		text-decoration: underline 1px;
-		text-underline-offset: 0.25em;
 	}
 
 	p {
@@ -290,54 +144,22 @@ x-tasks {
 	}
 }
 
-/* Tabs as flaps cut from the sheet: the selected one is open toward its panel, under a strip of the accent. */
-[role="tablist"] {
-	display: flex;
-	gap: 0.25rem;
-	border-block-end: 1px solid;
-}
-
-[role="tab"] {
-	min-block-size: 2.5rem;
-	margin-block-end: -1px;
-	padding: 0.25rem 1rem 0;
-	border: 1px solid transparent;
-	border-block-end: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	font-weight: 500;
-	cursor: pointer;
-
-	&:hover {
-		background: var(--tint);
-	}
-
-	&[aria-selected="true"] {
-		border-color: currentColor;
-		background: linear-gradient(var(--accent) 0.25rem, var(--surface) 0);
-	}
-}
-
-[role="tabpanel"] {
-	padding-block-start: 1rem;
-}
-
 .sum {
+	margin-block: var(--m-space-4);
 	font-weight: 500;
 }
 
-/* A file of a version: its name and its size, and under them its text. */
+/* A file of a version: its name and its size, and under them its text. The library has nothing that opens in place. */
 x-source {
 	display: block;
-	margin-block-end: 0.5rem;
+	margin-block-end: var(--m-space-2);
 
 	summary {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--m-space-3);
 		min-block-size: 2.5rem;
-		padding-inline: 0.75rem;
+		padding-inline: var(--m-space-3);
 		border: 1px solid;
 		font-family: var(--mono);
 		font-size: 0.875rem;
@@ -369,9 +191,10 @@ x-source {
 
 	pre {
 		margin: 0;
-		padding: 0.75rem;
+		padding: var(--m-space-3);
 		border: 1px solid;
 		border-block-start: 0;
+		font-size: 0.875rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -380,49 +203,18 @@ x-source {
 
 	p {
 		margin: 0;
-		padding: 0.375rem 0.75rem;
+		padding: 0.375rem var(--m-space-3);
 		border: 1px solid;
 		border-block-start: 0;
 		font-size: 0.875rem;
 	}
 }
 
-/* The error the framework throws, quoted. */
-section > div > pre {
-	padding: 0.75rem;
-	border: 1px solid;
-	line-height: 1.5;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
-
-/* A ledger: a line under every row, none between two columns, digits of one width. */
-table {
-	inline-size: 100%;
-	border-collapse: collapse;
-	font-variant-numeric: tabular-nums;
-
-	caption {
-		padding-block-end: 0.5rem;
-		font-weight: 500;
-		text-align: start;
-	}
-
-	:is(th, td) {
-		padding: 0.5rem 0 0.5rem 1rem;
-		border-block-end: 1px solid;
-		font-weight: 400;
+/* Numbers of a table end where the next row's do. */
+.m-table {
+	:is(th, td):not(:first-child) {
+		padding-inline: var(--m-space-4) 0;
 		text-align: end;
-		vertical-align: baseline;
-	}
-
-	:is(th, td):first-child {
-		padding-inline-start: 0;
-		text-align: start;
-	}
-
-	thead th {
-		font-weight: 500;
 	}
 
 	strong {
@@ -433,17 +225,17 @@ table {
 /* Bars: each is a frame as long as its share of the longest; the one of Mantis is filled, like a choice that is made. */
 figure {
 	margin-inline: 0;
-	margin-block-end: 2rem;
 }
 
 figcaption {
-	margin-block-end: 0.5rem;
+	margin-block-end: var(--m-space-2);
 	font-weight: 500;
 }
 
 .bars {
 	display: grid;
 	gap: 0.375rem;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 	font-variant-numeric: tabular-nums;
@@ -452,13 +244,13 @@ figcaption {
 		display: grid;
 		grid-template-columns: 4rem minmax(0, 1fr);
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--m-space-3);
 	}
 
 	.bar {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--m-space-2);
 		white-space: nowrap;
 
 		&::before {
@@ -476,15 +268,7 @@ figcaption {
 	}
 
 	.is-mantis .bar::before {
-		background: var(--accent);
-	}
-}
-
-.plain {
-	padding-inline-start: 1.25rem;
-
-	li + li {
-		margin-block-start: 0.5rem;
+		background: var(--m-accent);
 	}
 }
 

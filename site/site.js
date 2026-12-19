@@ -1,5 +1,5 @@
-// The landing page: the task list that is measured, the tabs of the three versions and the sources they show.
-import "../examples/tabs/tabs.js";
+// The landing page: the task list that is measured, the tabs of mantis-ui and the sources of the three versions.
+import "mantis-ui/tabs/tabs.js";
 import "./compare/mantis/tasks.js";
 import { bindText, Component, ref, signal } from "mantis-js";
 

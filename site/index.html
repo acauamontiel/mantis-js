@@ -8,97 +8,88 @@
 			name="description"
 			content="Signals, Custom Elements in light DOM and explicit bindings: 13 exports, no build step, no dependency. Measured against React and Vue on the same task list."
 		/>
-		<link rel="stylesheet" href="./site.css" />
 		<script type="importmap">
-			{ "imports": { "mantis-js": "../src/index.js" } }
+			{ "imports": { "mantis-js": "../src/index.js", "mantis-ui/": "../node_modules/mantis-ui/src/" } }
 		</script>
 		<link rel="modulepreload" href="../src/index.js" />
+		<link rel="stylesheet" href="../node_modules/mantis-ui/src/mantis-ui.css" />
+		<link rel="stylesheet" href="./site.css" />
 		<script type="module" src="./site.js"></script>
 	</head>
 	<body>
-		<header class="top">
-			<a class="name" href="./">Mantis</a>
-			<nav aria-label="Project">
-				<a href="../docs/api.md">API</a>
-				<a href="#measured">Method</a>
-				<a href="https://github.com/acauamontiel/mantis-js">Source</a>
-			</nav>
-		</header>
+		<nav class="m-navbar" aria-label="Mantis">
+			<a href="./">Mantis</a>
+			<ul>
+				<li><a href="#written">Versions</a></li>
+				<li><a href="#numbers">Numbers</a></li>
+				<li><a href="#costs">Costs</a></li>
+				<li><a href="#measured">Method</a></li>
+				<li><a href="https://github.com/acauamontiel/mantis-js">Source</a></li>
+			</ul>
+		</nav>
 
 		<main>
 			<section class="hero">
 				<div>
 					<h1>A front-end framework small enough to read before every task.</h1>
-					<p class="lead">
-						Mantis is signals, Custom Elements in light DOM and explicit bindings: 13 exports in one file of 397
-						lines, with no build step and no dependency. It is designed to be written and maintained by AI agents.
-						This page compares it with React and Vue on the same task list, and every number can be run again.
-					</p>
-					<p class="actions">
-						<a class="action is-primary" href="../docs/api.md">Read the whole API</a>
-						<a class="action" href="#written">See the three versions</a>
-					</p>
+					<div class="m-prose lead">
+						<p>
+							Mantis is signals, Custom Elements in light DOM and explicit bindings: 13 exports in one file of 397
+							lines, with no build step and no dependency. It is designed to be written and maintained by AI
+							agents. This page compares it with React and Vue on the same task list, and every number can be
+							run again.
+						</p>
+						<p>
+							<a href="../docs/api.md">Read the whole API</a>, 1,915 tokens, or
+							<a href="#written">see the three versions</a>.
+						</p>
+					</div>
 				</div>
-				<div class="demo">
-					<p class="demo-note">The Mantis version that is measured below, running in this page.</p>
+				<article class="m-card">
+					<p>The Mantis version that is measured below, running here in the markup of mantis-ui.</p>
 					<x-tasks>
 						<form data-ref="form">
-							<label for="task-title">New task</label>
-							<input id="task-title" data-ref="input" required autocomplete="off" />
-							<button type="submit">Add</button>
+							<label class="m-field">
+								New task
+								<input data-ref="input" required autocomplete="off" />
+							</label>
+							<button class="m-button" type="submit">Add</button>
 						</form>
 						<ul data-ref="list"></ul>
 						<template data-ref="item">
 							<li>
-								<label><input data-ref="done" type="checkbox" /> <span data-ref="title">Task</span></label>
-								<button data-ref="remove" type="button">Remove</button>
+								<label class="m-checkbox">
+									<input data-ref="done" type="checkbox" />
+									<span data-ref="title">Task</span>
+								</label>
+								<button class="m-button" data-ref="remove" type="button">Remove</button>
 							</li>
 						</template>
 						<p><output data-ref="left">0</output> left</p>
-						<button data-ref="seed" type="button">Add 1,000</button>
-						<button data-ref="complete" type="button">Complete all</button>
-						<button data-ref="clear" type="button">Clear completed</button>
+						<button class="m-button" data-variant="primary" data-ref="seed" type="button">Add 1,000</button>
+						<button class="m-button" data-ref="complete" type="button">Complete all</button>
+						<button class="m-button" data-ref="clear" type="button">Clear completed</button>
 					</x-tasks>
-				</div>
+				</article>
 			</section>
 
 			<section id="written">
 				<h2>One task list, written three times</h2>
-				<div>
-					<p>
-						The three render the same elements and do the same things: add a task, check it, remove it, add a
-						thousand, complete all, clear the completed. Each is written the way its own documentation teaches.
-						These are the files that were measured.
-					</p>
-					<x-tabs>
-						<div role="tablist" aria-label="Version">
-							<button type="button" role="tab" id="v-tab-1" aria-controls="v-panel-1" aria-selected="true" data-ref="tab">
-								Mantis
-							</button>
-							<button
-								type="button"
-								role="tab"
-								id="v-tab-2"
-								aria-controls="v-panel-2"
-								aria-selected="false"
-								tabindex="-1"
-								data-ref="tab"
-							>
-								React
-							</button>
-							<button
-								type="button"
-								role="tab"
-								id="v-tab-3"
-								aria-controls="v-panel-3"
-								aria-selected="false"
-								tabindex="-1"
-								data-ref="tab"
-							>
-								Vue
-							</button>
+				<div class="flow">
+					<div class="m-prose">
+						<p>
+							The three render the same elements and do the same things: add a task, check it, remove it, add a
+							thousand, complete all, clear the completed. Each is written the way its own documentation
+							teaches. These are the files that were measured.
+						</p>
+					</div>
+					<m-tabs>
+						<div data-ref="list" role="tablist" aria-label="Version">
+							<button data-ref="tab" type="button">Mantis</button>
+							<button data-ref="tab" type="button">React</button>
+							<button data-ref="tab" type="button">Vue</button>
 						</div>
-						<div role="tabpanel" id="v-panel-1" aria-labelledby="v-tab-1" data-ref="panel">
+						<div data-ref="panel">
 							<p class="sum">2 files, 969 tokens, nothing to install.</p>
 							<x-source src="./compare/mantis/tasks.js">
 								<details open>
@@ -115,7 +106,7 @@
 								</details>
 							</x-source>
 						</div>
-						<div role="tabpanel" id="v-panel-2" aria-labelledby="v-tab-2" data-ref="panel" hidden>
+						<div data-ref="panel" hidden>
 							<p class="sum">5 files, 819 tokens, 46 packages and a build.</p>
 							<x-source src="./compare/react/src/App.jsx">
 								<details open>
@@ -153,7 +144,7 @@
 								</details>
 							</x-source>
 						</div>
-						<div role="tabpanel" id="v-panel-3" aria-labelledby="v-tab-3" data-ref="panel" hidden>
+						<div data-ref="panel" hidden>
 							<p class="sum">5 files, 624 tokens, 62 packages and a build.</p>
 							<x-source src="./compare/vue/src/App.vue">
 								<details open>
@@ -191,23 +182,25 @@
 								</details>
 							</x-source>
 						</div>
-					</x-tabs>
+					</m-tabs>
 				</div>
 			</section>
 
-			<section>
+			<section id="numbers">
 				<h2>What a browser downloads and runs</h2>
-				<div>
-					<p>
-						A page with no build requests the framework as it is written, comments included, and it is still the
-						smallest of the three by far. React and Vue are their production builds from Vite.
-					</p>
+				<div class="flow">
+					<div class="m-prose">
+						<p>
+							A page with no build requests the framework as it is written, comments included, and it is still
+							the smallest of the three by far. React and Vue are their production builds from Vite.
+						</p>
+					</div>
 					<figure>
 						<figcaption>Downloaded for the task list, gzip</figcaption>
 						<ul class="bars">
 							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.084">5.7 kB</span></li>
 							<li><span>Vue</span> <span class="bar" style="--part: 0.386">26.3 kB</span></li>
-							<li><span>React</span> <span class="bar" style="--part: 1">68.1 kB</span></li>
+							<li><span>React</span> <span class="bar" style="--part: 1.0">68.1 kB</span></li>
 						</ul>
 					</figure>
 					<figure>
@@ -215,7 +208,7 @@
 						<ul class="bars">
 							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.078">1.3 ms</span></li>
 							<li><span>Vue</span> <span class="bar" style="--part: 0.283">4.7 ms</span></li>
-							<li><span>React</span> <span class="bar" style="--part: 1">16.6 ms</span></li>
+							<li><span>React</span> <span class="bar" style="--part: 1.0">16.6 ms</span></li>
 						</ul>
 					</figure>
 					<figure>
@@ -223,18 +216,18 @@
 						<ul class="bars">
 							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.337">3.5 ms</span></li>
 							<li><span>Vue</span> <span class="bar" style="--part: 0.885">9.2 ms</span></li>
-							<li><span>React</span> <span class="bar" style="--part: 1">10.4 ms</span></li>
+							<li><span>React</span> <span class="bar" style="--part: 1.0">10.4 ms</span></li>
 						</ul>
 					</figure>
-					<p>
-						When one task changes, Mantis runs the bindings of that task and nothing else; React and Vue go through
-						the list to find what changed. When every row changes at once the time belongs to the browser, and the
-						three are level.
-					</p>
-					<table>
-						<caption>
-							Main-thread time in Chromium, in ms, with 1,000 tasks in the list
-						</caption>
+					<div class="m-prose">
+						<p>
+							When one task changes, Mantis runs the bindings of that task and nothing else; React and Vue go
+							through the list to find what changed. When every row changes at once the time belongs to the
+							browser, and the three are level.
+						</p>
+					</div>
+					<table class="m-table">
+						<caption>Main-thread time in Chromium, in ms, with 1,000 tasks in the list</caption>
 						<thead>
 							<tr>
 								<td></td>
@@ -293,16 +286,16 @@
 
 			<section>
 				<h2>What a project carries</h2>
-				<div>
-					<p>
-						A Mantis page loads its files as they are written. There is no compiler between the repository and the
-						browser, so the line a debugger stops on is the line in the file, and there is nothing to upgrade but
-						the framework itself.
-					</p>
-					<table>
-						<caption>
-							To put the task list on a screen
-						</caption>
+				<div class="flow">
+					<div class="m-prose">
+						<p>
+							A Mantis page loads its files as they are written. There is no compiler between the repository and
+							the browser, so the line a debugger stops on is the line in the file, and there is nothing to
+							upgrade but the framework itself.
+						</p>
+					</div>
+					<table class="m-table">
+						<caption>To put the task list on a screen</caption>
 						<thead>
 							<tr>
 								<td></td>
@@ -344,28 +337,32 @@
 							</tr>
 						</tbody>
 					</table>
-					<p>
-						The markup of a component is in the page before any script runs: a server in any language can write
-						it, and a visitor reads it while the modules load. A component is a native custom element, so it
-						works inside a React or a Vue app as well.
-					</p>
+					<div class="m-prose">
+						<p>
+							The markup of a component is in the page before any script runs: a server in any language can
+							write it, and a visitor reads it while the modules load. A component is a native custom element,
+							so it works inside a React or a Vue app as well.
+						</p>
+					</div>
 				</div>
 			</section>
 
 			<section>
 				<h2>What an agent reads</h2>
-				<div>
-					<p>
-						An agent recalls React and Vue from its training, across years of versions and habits. Mantis it
-						reads: the complete reference is 1,915 tokens, every example in it is run by a test, and the whole
-						implementation fits in a context window many times over.
-					</p>
+				<div class="flow">
+					<div class="m-prose">
+						<p>
+							An agent recalls React and Vue from its training, across years of versions and habits. Mantis it
+							reads: the complete reference is 1,915 tokens, every example in it is run by a test, and the whole
+							implementation fits in a context window many times over.
+						</p>
+					</div>
 					<figure>
 						<figcaption>The implementation, as readable source, in tokens</figcaption>
 						<ul class="bars">
 							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.02">3,099</span></li>
 							<li><span>Vue</span> <span class="bar" style="--part: 0.741">112,235</span></li>
-							<li><span>React</span> <span class="bar" style="--part: 1">151,480</span></li>
+							<li><span>React</span> <span class="bar" style="--part: 1.0">151,480</span></li>
 						</ul>
 					</figure>
 					<figure>
@@ -373,93 +370,109 @@
 						<ul class="bars">
 							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 0.076">13</span></li>
 							<li><span>React</span> <span class="bar" style="--part: 0.355">61</span></li>
-							<li><span>Vue</span> <span class="bar" style="--part: 1">172</span></li>
+							<li><span>Vue</span> <span class="bar" style="--part: 1.0">172</span></li>
 						</ul>
 					</figure>
-					<p>
-						There is one way to do each thing, and a mistake throws at once with one line that says what was
-						found and what to change:
-					</p>
-					<pre><code>[mantis] ref("title") in X-TASKS: expected 1 element with data-ref="title", found 0. Add the attribute, or use refs() for zero or many.</code></pre>
-					<p>
-						The framework is verified the same way it asks to be used. One command lints, runs every test in a real
-						browser and holds the size under 3,000 bytes. It takes under three seconds and answers in ten lines.
-					</p>
+					<div class="m-prose">
+						<p>
+							There is one way to do each thing, and a mistake throws at once with one line that says what was
+							found and what to change:
+						</p>
+						<pre><code>[mantis] ref("title") in X-TASKS: expected 1 element with data-ref="title", found 0. Add the attribute, or use refs() for zero or many.</code></pre>
+						<p>
+							The component library works the same way. The tabs of this page are three buttons and three
+							panels marked with <code>data-ref</code>, 91 tokens; the element writes the roles, the ids and
+							the ARIA references that took 240 tokens by hand. A test runs the library's page check on this
+							page, as a type checker for its markup.
+						</p>
+						<p>
+							The framework is verified the same way it asks to be used. One command lints, runs every test in a
+							real browser and holds the size under 3,000 bytes. It takes under three seconds and answers in
+							ten lines.
+						</p>
+					</div>
 				</div>
 			</section>
 
-			<section>
+			<section id="costs">
 				<h2>What it costs</h2>
-				<div>
-					<p>
-						Mantis is the longest of the three to write. A binding names its element and its function, where JSX
-						and a Vue template say both in one place.
-					</p>
+				<div class="flow">
+					<div class="m-alert">
+						<p><strong>Mantis is the longest of the three to write.</strong></p>
+						<p>A binding names its element and its function, where JSX and a Vue template say both in one place.</p>
+					</div>
 					<figure>
 						<figcaption>Tokens written for the task list, every file</figcaption>
 						<ul class="bars">
 							<li><span>Vue</span> <span class="bar" style="--part: 0.644">624</span></li>
 							<li><span>React</span> <span class="bar" style="--part: 0.845">819</span></li>
-							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 1">969</span></li>
+							<li class="is-mantis"><span>Mantis</span> <span class="bar" style="--part: 1.0">969</span></li>
 						</ul>
 					</figure>
-					<ul class="plain">
-						<li>
-							The markup has to exist. Nothing renders HTML from JavaScript: a list clones a
-							<code>&lt;template&gt;</code>, and a condition is the <code>hidden</code> attribute.
-						</li>
-						<li>
-							There is no router, no server rendering with hydration, no browser extension and no market of
-							components. A component library, mantis-ui, is being built on it.
-						</li>
-						<li>It is version 0.0.0. It is not on npm yet, and its API can still change.</li>
-						<li>Where a whole list changes at once it is level with React and Vue, not ahead.</li>
-					</ul>
-					<p>
-						Choose React or Vue for their ecosystem, for a team that already thinks in them, or for an app whose
-						every screen is built in the browser. Choose Mantis where pages come from a server, where weight and
-						start-up time count, and where agents write and maintain most of the code.
-					</p>
+					<div class="m-prose">
+						<ul>
+							<li>
+								The markup has to exist. Nothing renders HTML from JavaScript: a list clones a
+								<code>&lt;template&gt;</code>, and a condition is the <code>hidden</code> attribute.
+							</li>
+							<li>
+								There is no router, no server rendering with hydration, no browser extension and no market of
+								components. The component library, mantis-ui, has sixteen so far.
+							</li>
+							<li>It is version 0.0.0. It is not on npm yet, and its API can still change.</li>
+							<li>Where a whole list changes at once it is level with React and Vue, not ahead.</li>
+						</ul>
+						<p>
+							Choose React or Vue for their ecosystem, for a team that already thinks in them, or for an app
+							whose every screen is built in the browser. Choose Mantis where pages come from a server, where
+							weight and start-up time count, and where agents write and maintain most of the code.
+						</p>
+					</div>
 				</div>
 			</section>
 
 			<section id="measured">
 				<h2>How this was measured</h2>
-				<div>
-					<ul class="plain">
-						<li>
-							On 2026-12-19, in headless Chromium 153 on Linux with 4 virtual CPUs: React 19.3.1 with React DOM,
-							Vue 3.5.48, each built for production by Vite 8.4.4 with its official plugin, and Mantis as written.
-						</li>
-						<li>Sizes are every file the page requests, each compressed with gzip at level 9.</li>
-						<li>
-							Times are the median of 25 runs, a new page for each: the work of the main thread from the action
-							until its result is painted, as Chromium reports it. Script time is what ran until the page was
-							ready.
-						</li>
-						<li>
-							Tokens are counted with the <code>o200k_base</code> encoding, as a proxy for any model: read the
-							ratios, not the digits. The implementations are the production files in each package, not minified.
-						</li>
-						<li>
-							Exports are the names of <code>react</code>, <code>react-dom</code> and
-							<code>react-dom/client</code> together, and the names of <code>vue</code>.
-						</li>
-						<li>
-							The three task lists and the two scripts are in
-							<a href="https://github.com/acauamontiel/mantis-js/tree/claude/mantis-landing-page-8cepcx/site/compare"
-								><code>site/compare</code></a
-							>: <code>node site/compare/measure.js</code> and <code>node site/compare/bench.js</code>.
-						</li>
-					</ul>
+				<div class="flow">
+					<div class="m-prose">
+						<ul>
+							<li>
+								On 2026-12-19, in headless Chromium 153 on Linux with 4 virtual CPUs: React 19.3.1 with React
+								DOM, Vue 3.5.48, each built for production by Vite 8.4.4 with its official plugin, and Mantis as
+								written.
+							</li>
+							<li>Sizes are every file the page requests, each compressed with gzip at level 9.</li>
+							<li>
+								Times are the median of 25 runs, a new page for each: the work of the main thread from the action
+								until its result is painted, as Chromium reports it. Script time is what ran until the page was
+								ready.
+							</li>
+							<li>
+								Tokens are counted with the <code>o200k_base</code> encoding, as a proxy for any model: read the
+								ratios, not the digits. The implementations are the production files in each package, not
+								minified.
+							</li>
+							<li>
+								Exports are the names of <code>react</code>, <code>react-dom</code> and
+								<code>react-dom/client</code> together, and the names of <code>vue</code>.
+							</li>
+							<li>
+								The three task lists and the two scripts are in
+								<a href="https://github.com/acauamontiel/mantis-js/tree/claude/mantis-landing-page-8cepcx/site/compare"
+									><code>site/compare</code></a
+								>: <code>node site/compare/measure.js</code> and <code>node site/compare/bench.js</code>.
+							</li>
+						</ul>
+					</div>
 				</div>
 			</section>
 		</main>
 
 		<footer>
 			<p>
-				This page is one HTML file, one stylesheet and four modules as written, the framework among them:
-				under <span data-ref="weight">15</span> kB with gzip, and no build.
+				This page is built with mantis-js and mantis-ui: one HTML file, two stylesheets and four modules as written,
+				the framework and the component library among them. Under <span data-ref="weight">20</span> kB with gzip,
+				and no build.
 			</p>
 		</footer>
 	</body>
