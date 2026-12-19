@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Tasks</title>
+		<script type="importmap">
+			{ "imports": { "mantis-js": "../../../src/index.js" } }
+		</script>
+		<link rel="modulepreload" href="../../../src/index.js" />
+		<script type="module" src="./tasks.js"></script>
+	</head>
+	<body>
+		<x-tasks>
+			<form data-ref="form">
+				<label for="task-title">New task</label>
+				<input id="task-title" data-ref="input" required autocomplete="off" />
+				<button type="submit">Add</button>
+			</form>
+			<ul data-ref="list"></ul>
+			<template data-ref="item">
+				<li>
+					<label><input data-ref="done" type="checkbox" /> <span data-ref="title">Task</span></label>
+					<button data-ref="remove" type="button">Remove</button>
+				</li>
+			</template>
+			<p><output data-ref="left">0</output> left</p>
+			<button data-ref="seed" type="button">Add 1,000</button>
+			<button data-ref="complete" type="button">Complete all</button>
+			<button data-ref="clear" type="button">Clear completed</button>
+		</x-tasks>
+	</body>
+</html>
