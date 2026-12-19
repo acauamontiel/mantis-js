@@ -32,6 +32,11 @@ beforeEach(() => {
 	document.body.innerHTML = parse(page).body.innerHTML.replaceAll('src="./compare/', 'src="/site/compare/');
 });
 
+// The stylesheet of the page gives the spheres their box and their colours.
+const sheet = document.createElement("style");
+sheet.textContent = css.replaceAll("./fonts/", "/site/fonts/");
+document.head.append(sheet);
+
 afterEach(() => {
 	vi.unstubAllGlobals();
 	document.body.innerHTML = "";
@@ -52,7 +57,18 @@ test("the task list in the page has the parts of the one that is measured, and i
 	expect(document.querySelectorAll("x-tasks li .m-checkbox")).toHaveLength(1000);
 });
 
-const tracks = (display, name) => display.querySelector(`[data-ref="${name}"]`).getAttribute("d").split("M").length - 1;
+// The pixels of a sphere that are of a colour: yellow for a class write, red for a row rendered again.
+const SHADE = {
+	yellow: ([red, green, blue]) => red > 200 && green > 170 && blue < 130,
+	red: ([red, green, blue]) => red > 170 && green < 110 && blue < 110,
+};
+const pixels = (display, shade) => {
+	const canvas = display.querySelector("canvas");
+	const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+	let found = 0;
+	for (let index = 0; index < data.length; index += 4) if (SHADE[shade](data.subarray(index, index + 3))) found++;
+	return found;
+};
 
 test("checking one task is an event of two writes that touch one row", async () => {
 	const main = document.querySelector("x-event.main");
@@ -60,17 +76,13 @@ test("checking one task is an event of two writes that touch one row", async () 
 	await expect
 		.poll(() => caption.textContent)
 		.toMatch(/^Event \d+: Task 501 checked\. 2 DOM writes, 1 of 1,000 rows touched\.$/);
-	expect([tracks(main, "attr"), tracks(main, "text"), tracks(main, "node"), tracks(main, "deposit")]).toEqual([
-		1, 1, 0, 2,
-	]);
-	expect(tracks(main, "walked")).toBe(0);
-	// A track leaves the beamline and ends on the face of the calorimeter, 300 units away.
-	const [x, y] = main.querySelector('[data-ref="attr"]').getAttribute("d").split(" ").slice(-2).map(Number);
-	expect(Math.round(Math.hypot(x, y))).toBe(300);
 	expect([...main.querySelectorAll('[data-ref="labels"] li')].map((label) => label.textContent.trim())).toEqual([
 		"bindClass 1 write",
 		"bindText 1 write",
 	]);
+	// The sphere lights the row that was written to, and no row is red: none was rendered again.
+	await expect.poll(() => pixels(main, "yellow")).toBeGreaterThan(0);
+	expect(pixels(main, "red")).toBe(0);
 	const [first] = document.querySelectorAll('[data-ref="log"] tr');
 	expect(first.querySelector('[data-ref="name"]').textContent).toBe("Task 501 checked");
 	expect(["writes", "touched", "rows"].map((name) => first.querySelector(`[data-ref="${name}"]`).textContent)).toEqual([
@@ -80,37 +92,30 @@ test("checking one task is an event of two writes that touch one row", async () 
 	]);
 });
 
-test("a display with walk draws a track for every row in the list", async () => {
+test("a display with walk paints every row red, and the row that was written to", async () => {
 	const [react] = document.querySelectorAll("x-event[walk]");
-	await expect.poll(() => tracks(react, "walked")).toBe(1000);
+	await expect.poll(() => pixels(react, "red")).toBeGreaterThan(500);
+	expect(pixels(react, "yellow")).toBeGreaterThan(0);
 	expect(react.querySelector('[data-ref="rows"]').textContent).toBe("1,000");
-	expect(tracks(react, "attr")).toBe(1);
 });
 
-test("the button of the display checks the next free task, and adding a thousand is a shower", async () => {
+test("the button of the display checks the next free task, and a thousand added are a thousand writes", async () => {
 	const main = document.querySelector("x-event.main");
 	const caption = main.querySelector('[data-ref="caption"]');
 	await userEvent.click(main.querySelector('[data-ref="fire"]'));
 	await expect.poll(() => caption.textContent).toContain("Task 502 checked");
-	expect(main.classList.contains("is-shower")).toBe(false);
 	await userEvent.click(document.querySelector('[data-ref="seed"]'));
 	await expect.poll(() => caption.textContent).toContain("1,000 tasks added. 1,001 DOM writes, 1,000 of 2,000 rows");
-	expect(tracks(main, "node")).toBe(1000);
-	expect(main.classList.contains("is-shower")).toBe(true);
+	expect(main.querySelector('[data-ref="labels"] li').textContent.trim()).toBe("bindText 1 write");
+	expect(main.querySelector('[data-ref="labels"] li:last-child').textContent.trim()).toBe("bindList 1,000 writes");
 });
 
-test("the tracks of a new event are drawn in the main display, and the other two stay still", async () => {
-	const main = document.querySelector("x-event.main");
-	const [react] = document.querySelectorAll("x-event[walk]");
-	await expect.poll(() => main.querySelector('[data-ref="caption"]').textContent).toContain("Task 501");
-	const attr = main.querySelector('[data-ref="attr"]');
-	await Promise.all(main.getAnimations({ subtree: true }).map((animation) => animation.finished));
-	main.querySelector('[data-ref="fire"]').click();
-	// The recorder answers in a microtask that was queued before this one.
-	await new Promise(queueMicrotask);
-	expect(attr.getAnimations()).toHaveLength(1);
-	expect(main.querySelector('[data-ref="deposit"]').getAnimations()).toHaveLength(1);
-	expect(react.querySelector('[data-ref="attr"]').getAnimations()).toHaveLength(0);
+test("the sphere turns while it is on the screen", async () => {
+	const canvas = document.querySelector("x-event.main canvas");
+	canvas.scrollIntoView();
+	await expect.poll(() => pixels(canvas.parentElement, "yellow")).toBeGreaterThan(0);
+	const before = canvas.toDataURL();
+	await expect.poll(() => canvas.toDataURL()).not.toBe(before);
 });
 
 test("the prompt is copied, and its button says so", async () => {
