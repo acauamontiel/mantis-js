@@ -17,19 +17,21 @@
 :root {
 	color-scheme: dark;
 
-	/* The dark of the room, the steel of its lines, and the lights: two kinds of write, and red for what costs. */
-	--vacuum: oklch(0.14 0.02 255);
-	--chamber: oklch(0.18 0.028 255);
-	--steel: oklch(0.5 0.06 250);
-	--steel-dim: oklch(0.32 0.045 250);
-	--haze: oklch(0.8 0.03 250);
-	--yellow: oklch(0.9 0.17 100);
-	--cyan: oklch(0.85 0.13 200);
-	--red: oklch(0.64 0.22 25);
+	/* The dark green of the room and of its lines, and the lights: the green of a mantis for what Mantis does, the
+	   pink of an orchid mantis for the second kind of write, and a hot orange for what costs. */
+	--vacuum: oklch(0.14 0.02 165);
+	--chamber: oklch(0.18 0.028 165);
+	--steel: oklch(0.5 0.06 160);
+	--steel-dim: oklch(0.31 0.04 160);
+	--haze: oklch(0.82 0.03 140);
+	--mantis: oklch(0.88 0.2 128);
+	--orchid: oklch(0.78 0.17 350);
+	--cost: oklch(0.66 0.21 35);
+	--holo: oklch(0.7 0.08 165);
 
 	--m-surface: var(--vacuum);
-	--m-text: oklch(0.94 0.012 250);
-	--m-accent: var(--yellow);
+	--m-text: oklch(0.95 0.02 120);
+	--m-accent: var(--mantis);
 	--m-on-accent: var(--vacuum);
 	--m-radius: 0px;
 	--m-button-radius: 999px;
@@ -39,17 +41,17 @@
 	--mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
 
 	scrollbar-color: var(--steel) var(--vacuum);
-	accent-color: var(--yellow);
-	caret-color: var(--yellow);
+	accent-color: var(--mantis);
+	caret-color: var(--mantis);
 }
 
 ::selection {
-	background: var(--yellow);
+	background: var(--mantis);
 	color: var(--vacuum);
 }
 
 :focus-visible {
-	outline-color: var(--cyan);
+	outline-color: var(--orchid);
 }
 
 body {
@@ -95,7 +97,7 @@ a {
 	text-underline-offset: 0.2em;
 
 	&:where(:hover) {
-		text-decoration-color: var(--yellow);
+		text-decoration-color: var(--mantis);
 	}
 }
 
@@ -171,7 +173,7 @@ a {
 	font-weight: 600;
 
 	&[data-variant="primary"] {
-		border-color: var(--yellow);
+		border-color: var(--mantis);
 	}
 }
 
@@ -358,20 +360,19 @@ section {
 	}
 }
 
-/* The sphere: a canvas the size of its box. --holo is the colour of a point that nothing wrote to. */
+/* The sphere: a canvas the size of its box. */
 :where(x-event) {
 	display: block;
-	--holo: oklch(0.8 0.1 240);
 
 	canvas {
 		display: block;
 		inline-size: 100%;
 		aspect-ratio: 1;
-		filter: drop-shadow(0 0 0.375rem oklch(0.7 0.14 250 / 0.55));
+		filter: drop-shadow(0 0 0.375rem color-mix(in oklch, var(--holo) 60%, transparent));
 	}
 
 	&[walk] canvas {
-		filter: drop-shadow(0 0 0.5rem oklch(0.64 0.22 25 / 0.8));
+		filter: drop-shadow(0 0 0.5rem color-mix(in oklch, var(--cost) 80%, transparent));
 	}
 }
 
@@ -381,7 +382,7 @@ section {
 	max-inline-size: min(44rem, 100svh - 19rem);
 	margin-inline: auto;
 	/* The light of the hologram, behind it. */
-	background: radial-gradient(closest-side, oklch(0.45 0.14 255 / 0.4), transparent);
+	background: radial-gradient(closest-side, oklch(0.42 0.09 165 / 0.42), transparent);
 
 	> ol {
 		display: flex;
@@ -408,11 +409,11 @@ section {
 
 	[data-kind="class"] code,
 	[data-kind="attr"] code {
-		color: var(--yellow);
+		color: var(--mantis);
 	}
 
 	[data-kind="text"] code {
-		color: var(--cyan);
+		color: var(--orchid);
 	}
 }
 
@@ -460,7 +461,7 @@ section {
 	}
 }
 
-/* The same event in the other two: every row they render again is a red point. */
+/* The same event in the other two: every row they render again is a point in the colour of cost. */
 :where(.others) {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -632,7 +633,7 @@ x-chamber {
 	}
 }
 
-/* Bars: each is as long as its share of the longest, red for what costs; the one of Mantis is yellow. */
+/* Bars: each is as long as its share of the longest, in the colour of cost; the one of Mantis is green. */
 figure {
 	margin-inline: 0;
 }
@@ -668,7 +669,7 @@ figcaption {
 			flex: none;
 			inline-size: max(0.25rem, calc((100% - 7rem) * var(--part)));
 			block-size: 1.25rem;
-			background: var(--red);
+			background: var(--cost);
 			content: "";
 		}
 	}
@@ -678,7 +679,7 @@ figcaption {
 		font-weight: 700;
 
 		.bar::before {
-			background: var(--yellow);
+			background: var(--mantis);
 		}
 	}
 }
