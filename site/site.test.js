@@ -99,6 +99,20 @@ test("the button of the display checks the next free task, and adding a thousand
 	expect(main.classList.contains("is-shower")).toBe(true);
 });
 
+test("the tracks of a new event are drawn in the main display, and the other two stay still", async () => {
+	const main = document.querySelector("x-event.main");
+	const [react] = document.querySelectorAll("x-event[walk]");
+	await expect.poll(() => main.querySelector('[data-ref="caption"]').textContent).toContain("Task 501");
+	const attr = main.querySelector('[data-ref="attr"]');
+	await Promise.all(main.getAnimations({ subtree: true }).map((animation) => animation.finished));
+	main.querySelector('[data-ref="fire"]').click();
+	// The recorder answers in a microtask that was queued before this one.
+	await new Promise(queueMicrotask);
+	expect(attr.getAnimations()).toHaveLength(1);
+	expect(main.querySelector('[data-ref="deposit"]').getAnimations()).toHaveLength(1);
+	expect(react.querySelector('[data-ref="attr"]').getAnimations()).toHaveLength(0);
+});
+
 test("the prompt is copied, and its button says so", async () => {
 	const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
 	const [prompt] = document.querySelectorAll("x-prompt");
