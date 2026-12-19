@@ -1,0 +1,286 @@
+{
+	"schemaVersion": 2,
+	"generatedAt": "2026-12-19T12:30:00Z",
+	"title": "Design System: Mantis",
+	"extensions": {
+		"colorMeta": {
+			"yellow": {
+				"role": "primary",
+				"displayName": "Signal Yellow",
+				"canonical": "oklch(0.9 0.17 100)",
+				"tonalRamp": [
+					"oklch(0.2 0.04 100)",
+					"oklch(0.32 0.07 100)",
+					"oklch(0.45 0.1 100)",
+					"oklch(0.58 0.13 100)",
+					"oklch(0.7 0.15 100)",
+					"oklch(0.82 0.17 100)",
+					"oklch(0.9 0.17 100)",
+					"oklch(0.96 0.07 100)"
+				]
+			},
+			"cyan": {
+				"role": "secondary",
+				"displayName": "Track Cyan",
+				"canonical": "oklch(0.85 0.13 200)",
+				"tonalRamp": [
+					"oklch(0.18 0.03 200)",
+					"oklch(0.3 0.06 200)",
+					"oklch(0.42 0.08 200)",
+					"oklch(0.54 0.1 200)",
+					"oklch(0.66 0.12 200)",
+					"oklch(0.76 0.13 200)",
+					"oklch(0.85 0.13 200)",
+					"oklch(0.95 0.05 200)"
+				]
+			},
+			"red": {
+				"role": "tertiary",
+				"displayName": "Deposit Red",
+				"canonical": "oklch(0.64 0.22 25)",
+				"tonalRamp": [
+					"oklch(0.18 0.06 25)",
+					"oklch(0.3 0.11 25)",
+					"oklch(0.42 0.16 25)",
+					"oklch(0.53 0.2 25)",
+					"oklch(0.64 0.22 25)",
+					"oklch(0.74 0.16 25)",
+					"oklch(0.85 0.09 25)",
+					"oklch(0.95 0.03 25)"
+				]
+			},
+			"vacuum": {
+				"role": "neutral",
+				"displayName": "Vacuum",
+				"canonical": "oklch(0.14 0.02 255)",
+				"tonalRamp": [
+					"oklch(0.14 0.02 255)",
+					"oklch(0.26 0.03 255)",
+					"oklch(0.38 0.035 255)",
+					"oklch(0.5 0.035 255)",
+					"oklch(0.62 0.03 255)",
+					"oklch(0.74 0.025 255)",
+					"oklch(0.86 0.015 255)",
+					"oklch(0.95 0.008 255)"
+				]
+			},
+			"chamber": {
+				"role": "neutral",
+				"displayName": "Chamber",
+				"canonical": "oklch(0.18 0.028 255)",
+				"tonalRamp": [
+					"oklch(0.15 0.022 255)",
+					"oklch(0.18 0.028 255)",
+					"oklch(0.3 0.035 255)",
+					"oklch(0.44 0.04 255)",
+					"oklch(0.58 0.035 255)",
+					"oklch(0.72 0.028 255)",
+					"oklch(0.85 0.018 255)",
+					"oklch(0.95 0.008 255)"
+				]
+			},
+			"steel": {
+				"role": "neutral",
+				"displayName": "Steel",
+				"canonical": "oklch(0.5 0.06 250)",
+				"tonalRamp": [
+					"oklch(0.16 0.025 250)",
+					"oklch(0.28 0.04 250)",
+					"oklch(0.4 0.055 250)",
+					"oklch(0.5 0.06 250)",
+					"oklch(0.62 0.055 250)",
+					"oklch(0.74 0.045 250)",
+					"oklch(0.86 0.03 250)",
+					"oklch(0.95 0.012 250)"
+				]
+			},
+			"steel-dim": {
+				"role": "neutral",
+				"displayName": "Steel Dim",
+				"canonical": "oklch(0.32 0.045 250)",
+				"tonalRamp": [
+					"oklch(0.15 0.022 250)",
+					"oklch(0.24 0.035 250)",
+					"oklch(0.32 0.045 250)",
+					"oklch(0.45 0.05 250)",
+					"oklch(0.58 0.045 250)",
+					"oklch(0.72 0.035 250)",
+					"oklch(0.85 0.022 250)",
+					"oklch(0.95 0.01 250)"
+				]
+			},
+			"haze": {
+				"role": "neutral",
+				"displayName": "Haze",
+				"canonical": "oklch(0.8 0.03 250)",
+				"tonalRamp": [
+					"oklch(0.16 0.012 250)",
+					"oklch(0.3 0.02 250)",
+					"oklch(0.44 0.026 250)",
+					"oklch(0.56 0.03 250)",
+					"oklch(0.68 0.03 250)",
+					"oklch(0.8 0.03 250)",
+					"oklch(0.88 0.02 250)",
+					"oklch(0.95 0.01 250)"
+				]
+			},
+			"text": {
+				"role": "neutral",
+				"displayName": "Text",
+				"canonical": "oklch(0.94 0.012 250)",
+				"tonalRamp": [
+					"oklch(0.16 0.008 250)",
+					"oklch(0.3 0.012 250)",
+					"oklch(0.44 0.014 250)",
+					"oklch(0.58 0.014 250)",
+					"oklch(0.7 0.014 250)",
+					"oklch(0.82 0.013 250)",
+					"oklch(0.94 0.012 250)",
+					"oklch(0.97 0.006 250)"
+				]
+			}
+		},
+		"typographyMeta": {
+			"display": {
+				"displayName": "Display",
+				"purpose": "The hero headline. The closing headline repeats it at clamp(2.25rem, 1.3rem + 3.4vw, 3.75rem)."
+			},
+			"headline": { "displayName": "Headline", "purpose": "One per section, balanced, at most 15ch wide." },
+			"title": { "displayName": "Title", "purpose": "The hero lead, at most 34rem wide." },
+			"body": {
+				"displayName": "Body",
+				"purpose": "Prose in Haze, at most 46rem wide; strong, links and code step up to Text."
+			},
+			"label": {
+				"displayName": "Label",
+				"purpose": "Mono for code, captions, figures, outputs and numeric table cells."
+			},
+			"label-small": {
+				"displayName": "Label small",
+				"purpose": "Mono for the prompt, track labels, event caption, source code and footer."
+			}
+		},
+		"shadows": [],
+		"motion": [
+			{
+				"name": "bloom",
+				"value": "transform: scale(0.04) to scale(1), 700ms cubic-bezier(0.16, 1, 0.3, 1)",
+				"purpose": "The one movement: the tracks of a new event leave the beamline together. Skipped under prefers-reduced-motion."
+			}
+		],
+		"breakpoints": [
+			{ "name": "prompt-stack", "value": "40rem" },
+			{ "name": "labels-pinned", "value": "48rem" },
+			{ "name": "two-columns", "value": "62rem" }
+		]
+	},
+	"components": [
+		{
+			"name": "Primary Button",
+			"kind": "button",
+			"refersTo": "button-primary",
+			"description": "The one primary action of a view (Copy prompt). site.css sets the capsule, border, weight and inline padding; fill and height come from mantis-ui and are approximated here.",
+			"html": "<button class=\"ds-btn-primary\" type=\"button\">Copy prompt</button>",
+			"css": ".ds-btn-primary { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--yellow, oklch(0.9 0.17 100)); border-radius: 999px; background: var(--yellow, oklch(0.9 0.17 100)); color: var(--vacuum, oklch(0.14 0.02 255)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+		},
+		{
+			"name": "Button",
+			"kind": "button",
+			"refersTo": "button",
+			"description": "Every other action: a capsule outlined in Steel. Height and hover come from mantis-ui and are approximated here.",
+			"html": "<button class=\"ds-btn\" type=\"button\">Check a task</button>",
+			"css": ".ds-btn { min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 999px; background: transparent; color: var(--m-text, oklch(0.94 0.012 250)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-btn:hover { background: var(--chamber, oklch(0.18 0.028 255)); } .ds-btn:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+		},
+		{
+			"name": "Field",
+			"kind": "input",
+			"refersTo": "field",
+			"description": "A capsule text field on the Vacuum ground with a Steel border. Label layout and height come from mantis-ui and are approximated here.",
+			"html": "<label class=\"ds-field\">New task<input autocomplete=\"off\" /></label>",
+			"css": ".ds-field { display: grid; gap: 0.375rem; color: var(--m-text, oklch(0.94 0.012 250)); font: 1rem Overpass, system-ui, sans-serif; } .ds-field > input { min-height: 2.5rem; padding: 0 1.125rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 999px; background: var(--vacuum, oklch(0.14 0.02 255)); color: inherit; font: inherit; caret-color: var(--yellow, oklch(0.9 0.17 100)); } .ds-field > input:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+		},
+		{
+			"name": "Prompt Bar",
+			"kind": "custom",
+			"refersTo": "prompt-bar",
+			"description": "What the visitor hands to their agent, with the key that copies it. The one large rounded container.",
+			"html": "<div class=\"ds-prompt\"><code>Read https://raw.githubusercontent.com/acauamontiel/mantis-js/master/docs/api.md. It is the whole API of Mantis, a front-end framework with no build step. Then build me a task list with it.</code><button type=\"button\">Copy prompt</button></div>",
+			"css": ".ds-prompt { display: flex; align-items: center; gap: 0.75rem; max-inline-size: 38rem; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border: 1px solid var(--steel, oklch(0.5 0.06 250)); border-radius: 1.75rem; background: var(--chamber, oklch(0.18 0.028 255)); color: var(--m-text, oklch(0.94 0.012 250)); } .ds-prompt > code { flex: 1; min-inline-size: 0; font: 0.75rem/1.6 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; } .ds-prompt > button { flex: none; min-inline-size: 8.25rem; min-height: 2.5rem; padding: 0 1.25rem; border: 1px solid var(--yellow, oklch(0.9 0.17 100)); border-radius: 999px; background: var(--yellow, oklch(0.9 0.17 100)); color: var(--vacuum, oklch(0.14 0.02 255)); font: 600 1rem Overpass, system-ui, sans-serif; cursor: pointer; } .ds-prompt > button:hover { filter: brightness(1.06); } .ds-prompt > button:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+		},
+		{
+			"name": "Card",
+			"kind": "card",
+			"refersTo": "card",
+			"description": "A square Chamber surface with a Steel Dim border; it holds the live task list. Padding comes from mantis-ui and is approximated here.",
+			"html": "<article class=\"ds-card\"><p><strong>999</strong> left</p></article>",
+			"css": ".ds-card { padding: 1.5rem; border: 1px solid var(--steel-dim, oklch(0.32 0.045 250)); border-radius: 0; background: var(--chamber, oklch(0.18 0.028 255)); color: var(--haze, oklch(0.8 0.03 250)); font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-card p { margin: 0; } .ds-card strong { color: var(--m-text, oklch(0.94 0.012 250)); }"
+		},
+		{
+			"name": "Navigation",
+			"kind": "nav",
+			"description": "A bar closed by a Steel Dim rule: the name uppercase at 0.08em, capsule links in Haze pushed to the end. Link padding comes from mantis-ui and is approximated here.",
+			"html": "<nav class=\"ds-nav\"><a href=\"#\">Mantis</a><ul><li><a href=\"#\">Costs</a></li><li><a href=\"#\">Run it</a></li><li><a href=\"#\">GitHub</a></li></ul></nav>",
+			"css": ".ds-nav { display: flex; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--steel-dim, oklch(0.32 0.045 250)); background: var(--vacuum, oklch(0.14 0.02 255)); font: 1rem Overpass, system-ui, sans-serif; } .ds-nav > a { color: var(--m-text, oklch(0.94 0.012 250)); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; } .ds-nav > ul { display: flex; flex: 1; gap: 0.25rem; margin: 0; padding: 0; list-style: none; } .ds-nav > ul > :first-child { margin-inline-start: auto; } .ds-nav li > a { display: block; padding: 0.375rem 0.75rem; border-radius: 999px; color: var(--haze, oklch(0.8 0.03 250)); text-decoration: none; } .ds-nav li > a:hover { color: var(--m-text, oklch(0.94 0.012 250)); } .ds-nav a:focus-visible { outline: 2px solid var(--cyan, oklch(0.85 0.13 200)); outline-offset: 2px; }"
+		},
+		{
+			"name": "Bars",
+			"kind": "custom",
+			"description": "Energy left in the calorimeter: each bar is as long as its share of the longest, with its value in mono after it. Red for cost, yellow for Mantis.",
+			"html": "<ul class=\"ds-bars\"><li class=\"ds-is-mantis\"><span>Mantis</span><span class=\"ds-bar\" style=\"--part: 0.084\">5.7 kB</span></li><li><span>Vue</span><span class=\"ds-bar\" style=\"--part: 0.386\">26.3 kB</span></li><li><span>React</span><span class=\"ds-bar\" style=\"--part: 1\">68.1 kB</span></li></ul>",
+			"css": ".ds-bars { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font: 1.0625rem/1.55 Overpass, system-ui, sans-serif; } .ds-bars li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; color: var(--haze, oklch(0.8 0.03 250)); } .ds-bar { display: flex; align-items: center; gap: 0.75rem; font: 0.8125rem 'Martian Mono', ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; } .ds-bar::before { flex: none; inline-size: max(0.25rem, calc((100% - 7rem) * var(--part))); block-size: 1.25rem; background: var(--red, oklch(0.64 0.22 25)); content: ''; } .ds-is-mantis { color: var(--m-text, oklch(0.94 0.012 250)); font-weight: 700; } .ds-is-mantis .ds-bar { font-weight: 700; } .ds-is-mantis .ds-bar::before { background: var(--yellow, oklch(0.9 0.17 100)); }"
+		},
+		{
+			"name": "Event Display",
+			"kind": "custom",
+			"description": "The signature: Steel Dim detector rings, tracks curving from the beamline to the calorimeter face by kind of write (yellow class or attribute, cyan text, white list), a red deposit for each.",
+			"html": "<svg class=\"ds-event\" viewBox=\"-400 -400 800 800\" aria-hidden=\"true\"><circle r=\"384\" class=\"ds-muon\"/><circle r=\"352\"/><circle r=\"300\" class=\"ds-face\"/><circle r=\"270\" class=\"ds-hadron\"/><circle r=\"240\"/><circle r=\"205\" class=\"ds-cells\"/><circle r=\"170\"/><circle r=\"135\"/><circle r=\"100\"/><circle r=\"65\"/><circle r=\"26\" class=\"ds-pipe\"/><path class=\"ds-attr\" d=\"M0 0Q-9 -165 149 -260\"/><path class=\"ds-text\" d=\"M0 0Q28 163 186 235\"/><path class=\"ds-deposit\" d=\"M155 -271L178 -311M194 244L223 280\"/><circle r=\"5\" class=\"ds-vertex\"/></svg>",
+			"css": ".ds-event { display: block; inline-size: min(100%, 24rem); block-size: auto; overflow: visible; fill: none; } .ds-event circle { stroke: var(--steel-dim, oklch(0.32 0.045 250)); stroke-width: 1.2; } .ds-event path { stroke-linecap: round; } .ds-event .ds-muon { stroke-width: 9; stroke-dasharray: 134 16.8; } .ds-event .ds-face { stroke: var(--steel, oklch(0.5 0.06 250)); stroke-width: 1.92; } .ds-event .ds-hadron { stroke-width: 24; stroke-dasharray: 64 6.69; } .ds-event .ds-cells { stroke-width: 10; stroke-dasharray: 31 4.78; } .ds-event .ds-pipe { fill: var(--chamber, oklch(0.18 0.028 255)); stroke: var(--steel, oklch(0.5 0.06 250)); } .ds-event .ds-attr { stroke: var(--yellow, oklch(0.9 0.17 100)); stroke-width: 3.12; } .ds-event .ds-text { stroke: var(--cyan, oklch(0.85 0.13 200)); stroke-width: 3.12; } .ds-event .ds-deposit { stroke: var(--red, oklch(0.64 0.22 25)); stroke-width: 26; stroke-linecap: butt; } .ds-event .ds-vertex { fill: var(--m-text, oklch(0.94 0.012 250)); stroke: none; }"
+		}
+	],
+	"narrative": {
+		"northStar": "The Event Display",
+		"overview": "The page is a collider event display: a near-black vacuum, steel detector rings in concentric section, and thin tracks that cross them when the real task list writes to the DOM. Structure stays quiet, so the only bright things on a screen are a measurement or the one action. Dark only (`color-scheme: dark`); there is no light theme.\n\nControls are mantis-ui, themed through its `--m-*` tokens. This file records only what `site/site.css` sets; the rest (control heights, the `--m-space-*` scale, how tabs, alert and checkbox are drawn) is the library's default.",
+		"keyCharacteristics": [
+			"Flat: depth is two tones and 1px steel lines, never a shadow.",
+			"Square surfaces, capsule controls.",
+			"Signal colour only on data and on the primary action.",
+			"Mono type wherever something is measured or literal, and one movement on the whole page."
+		],
+		"rules": [
+			{
+				"name": "The One Meaning Rule",
+				"body": "A signal colour says one thing: yellow is Mantis, cyan is a text write, red is cost.",
+				"section": "colors"
+			},
+			{
+				"name": "The Mono Is Measurement Rule",
+				"body": "Mono carries what was measured or is literal: code, captions, outputs, numeric table cells (right aligned, no wrap). Prose and headings never use it.",
+				"section": "typography"
+			},
+			{
+				"name": "The Steel Line Rule",
+				"body": "Steel outlines what can be operated; Steel Dim divides what is read. Lines are 1px.",
+				"section": "elevation"
+			},
+			{
+				"name": "The Capsule Rule",
+				"body": "What is pressed or typed in is a capsule (`pill`): buttons, fields, nav links. Everything else is square (`none`). The prompt bar is the one large rounded container (`prompt`; 1.25rem when stacked).",
+				"section": "shapes"
+			},
+			{
+				"name": "The One Movement Rule",
+				"body": "The only animation is the tracks of a new event leaving the beamline together (scale 0.04 to 1, 700ms, `cubic-bezier(0.16, 1, 0.3, 1)`), skipped under reduced motion.",
+				"section": "components"
+			}
+		],
+		"dos": [
+			"Do theme mantis-ui through its `--m-*` tokens and border colours, and leave the rest to the library.",
+			"Do keep yellow for Mantis and the primary action, and separate with a 1px Steel Dim rule or the Chamber tone."
+		],
+		"donts": [
+			"Don't add a light theme, a shadow, a gradient or a second animation.",
+			"Don't use yellow, cyan or red as decoration, or red for anything that is not a cost.",
+			"Don't round a surface that is neither pressed nor typed in."
+		]
+	}
+}

@@ -18,7 +18,7 @@ Out of scope for now: SSR, backend, OpenAPI contract, component library, scaffol
 
 ## Decisions
 
-Approved or made by the maintainer on 2026-11-29 and 30; D19 and D20 on 2026-12-12; D21 on 2026-12-17. D22 to D24
+Approved or made by the maintainer on 2026-11-29 and 30; D19 and D20 on 2026-12-12; D21 on 2026-12-17. D22 to D25
 were made while building the landing page on 2026-12-19 and wait for review.
 
 | | Decision | Chosen | Cost of the alternative |
@@ -46,6 +46,7 @@ were made while building the landing page on 2026-12-19 and wait for review.
 | D22 | What a binding writes | `bindText` and `bindAttr` compare with the DOM and skip a write that would change nothing. A list whose items are replaced by equal ones, as the reference teaches, then costs no mutation and no layout: completing 1000 tasks took 25 ms before and 8 ms after, level with React and Vue. | Remembering the last value in the binding: a few bytes less, and an element changed from outside would stay wrong. Leaving it: 3 times slower than React where every item of a list changes. |
 | D23 | The landing page | `site/` is a page with no build, made with the core and with `mantis-ui` (D24). `site/compare/` holds the same task list in Mantis, React and Vue with the two scripts that measure them, and the page shows those files and cites those numbers; tests hold the page to the files. React and Vue are installed only inside `site/compare/`, by whoever measures again: the repository's `package.json` does not name them (rule 3). For them Biome reads Vue files (`experimentalFullSupportEnabled`) and lets a config file in any directory export a default, and the tests map the name `mantis-js` as a page's import map does. | Numbers with no sources: nobody can check them. The comparison in another repository: the page and what it cites drift apart. A tokenizer as a dependency to verify token counts: one more package for a proxy. |
 | D24 | `mantis-ui` as a development dependency | The landing page is made with the component library, installed from GitHub by commit and served from `node_modules` as written. Its test runs the library's page check on it. The library names the core as a peer, so npm installs an older copy beside it that nothing loads: the tests alias both names. | A copy of the library in `site/`: a second source that drifts. Publishing still needs a step that copies the library's `src` next to the page. |
+| D25 | The look of the landing page | A collider event display, dark only, with the library themed by tokens in `site/site.css` and two self-hosted variable fonts (63 kB). One change is one event: a `MutationObserver` on the measured task list counts what the bindings write (`class`, `aria-label`, text, rows) and the display draws one track per write and says how many rows they touched, against one red track per row that React and Vue render again. The times next to React and Vue are the measured medians as text; a time read in the visitor's browser appears only in the event log. The first action is a prompt to hand to an agent; its address serves the reference once the rebuild is on `master`. `PRODUCT.md`, `DESIGN.md` and `.impeccable/` are the design tool's records. | The three other directions sketched for the maintainer (concept reveal, context window, category standard). A live time in the headline figure: a cold run read 31 ms against a median of 3.5. System fonts: the display face is the identity. |
 
 ## Policies
 
@@ -95,9 +96,9 @@ At the end of Phase 3: 4 vCPUs, wall-clock.
 | Core: 13 exports and every error message | 2336 bytes (2317 before D22) | 3000 |
 | The same core as a page with no build downloads it: the file as written, gzip -9 | 4428 bytes, 1 request | none |
 | `docs/api.md` | 148 lines | 150 |
-| `check`, warm, 83 tests, then 97 with the landing page | 2.0 to 2.4 s, then 2.6 to 3.0 s | 10 s |
+| `check`, warm, 83 tests, then 97 and 101 with the landing page | 2.0 to 2.4 s, then 2.6 to 3.0 s, then 3.8 to 5.1 s (D25: a test page holds 1000 rows) | 10 s |
 | `check`, first run after a cold start | 8.4 s locally, 14.9 s in a new container | 10 s |
-| `check:full`, warm, 249 tests on three engines, then 291 | 7.7 to 8.7 s (5.6 s with the files of Firefox in parallel, D21), then 8.3 to 10.1 s | none |
+| `check:full`, warm, 249 tests on three engines, then 291 and 303 | 7.7 to 8.7 s (5.6 s with the files of Firefox in parallel, D21), then 8.3 to 10.1 s, then 12.8 to 15.0 s (D25) | none |
 | The same task list against React 19.3.1 and Vue 3.5.48, on 2026-12-19 (`site/compare/`, Chromium 153) | Downloaded, gzip: 5741 bytes, against 68 070 and 26 257. Script until ready: 1.3 ms, against 16.6 and 4.7. One task of 1000 checked: 3.5 ms, against 10.4 and 9.2; all 1000 created, completed or cleared: level. Tokens written: 969, against 819 and 624. Tokens of the implementation: 3099, against 151 480 and 112 235. | none |
 | What the tests of the landing page found | Firefox keeps the bubble of a field it refused over the page after the test ends, where the next test clicks: the test takes the focus away. A time read after a timer sometimes includes a frame: the benchmark reads the main thread's task time instead. | none |
 | CI run on a GitHub runner, of which 57 s build the image | 74 s | none |
