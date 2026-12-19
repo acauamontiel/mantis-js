@@ -177,7 +177,7 @@ const sphere = (size) => {
 };
 
 // Draws the sphere of an event on a canvas: the thread and the points, the rows that were written to lit in
-// the colour of their binding, and the counter at the centre. With all, every row is red: rendered again.
+// the colour of their binding, and the counter at the centre. With all, every row is in the colour of cost: rendered again.
 const draw = (context, { event, colors, all, labels, age }) => {
 	const { width, height } = context.canvas;
 	const radius = width * (labels ? 0.32 : 0.42);
@@ -209,13 +209,13 @@ const draw = (context, { event, colors, all, labels, age }) => {
 				context.moveTo(flat[index * 3 - 3], flat[index * 3 - 2]);
 				context.lineTo(flat[index * 3], flat[index * 3 + 1]);
 			}
-		context.strokeStyle = all ? colors.red : colors.holo;
+		context.strokeStyle = all ? colors.cost : colors.holo;
 		context.globalAlpha = near ? 0.4 : 0.12;
 		context.stroke();
 		context.beginPath();
 		for (let index = 0; index < size; index++)
 			if (flat[index * 3 + 2] > 0 === near) dot(index, unit * (all ? 2.4 : 1.3) * (1.2 + flat[index * 3 + 2]) * 0.8);
-		context.fillStyle = all ? colors.red : colors.holo;
+		context.fillStyle = all ? colors.cost : colors.holo;
 		context.globalAlpha = near ? 0.95 : 0.35;
 		context.fill();
 	}
@@ -256,7 +256,7 @@ const draw = (context, { event, colors, all, labels, age }) => {
 	}
 };
 
-// x-event: draws the last event of the store as a sphere. With the walk attribute every row is red, the rows a
+// x-event: draws the last event of the store as a sphere. With the walk attribute every row has the colour of cost, the rows a
 // framework that renders the whole list renders again. The labels, the caption and the fire button are optional.
 class XEvent extends Component {
 	static observedAttributes = ["walk"];
@@ -271,8 +271,8 @@ class XEvent extends Component {
 		const wide = matchMedia("(min-width: 48rem)");
 		const style = getComputedStyle(this);
 		const color = (name) => style.getPropertyValue(name).trim();
-		const colors = { holo: color("--holo"), red: color("--red"), class: color("--yellow"), attr: color("--yellow") };
-		Object.assign(colors, { text: color("--cyan"), node: color("--m-text") });
+		const colors = { holo: color("--holo"), cost: color("--cost"), class: color("--mantis"), attr: color("--mantis") };
+		Object.assign(colors, { text: color("--orchid"), node: color("--m-text") });
 		let frame = 0;
 		let seen = false;
 		let stamp = 0;

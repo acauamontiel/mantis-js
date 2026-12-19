@@ -57,16 +57,19 @@ test("the task list in the page has the parts of the one that is measured, and i
 	expect(document.querySelectorAll("x-tasks li .m-checkbox")).toHaveLength(1000);
 });
 
-// The pixels of a sphere that are of a colour: yellow for a class write, red for a row rendered again.
+// The pixels of a sphere that are of a colour: the green of Mantis for a class write, the orange of cost for a
+// row rendered again.
 const SHADE = {
-	yellow: ([red, green, blue]) => red > 200 && green > 170 && blue < 130,
-	red: ([red, green, blue]) => red > 170 && green < 110 && blue < 110,
+	mantis: ([, green, blue]) => green > 210 && blue < 120,
+	cost: ([red, green, blue]) => red > 170 && green < 120 && blue < 110,
 };
 const pixels = (display, shade) => {
 	const canvas = display.querySelector("canvas");
 	const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
 	let found = 0;
-	for (let index = 0; index < data.length; index += 4) if (SHADE[shade](data.subarray(index, index + 3))) found++;
+	// A pixel that is almost transparent has no colour to speak of: its channels are rounding.
+	for (let index = 0; index < data.length; index += 4)
+		if (data[index + 3] > 128 && SHADE[shade](data.subarray(index, index + 3))) found++;
 	return found;
 };
 
@@ -80,9 +83,9 @@ test("checking one task is an event of two writes that touch one row", async () 
 		"bindClass 1 write",
 		"bindText 1 write",
 	]);
-	// The sphere lights the row that was written to, and no row is red: none was rendered again.
-	await expect.poll(() => pixels(main, "yellow")).toBeGreaterThan(0);
-	expect(pixels(main, "red")).toBe(0);
+	// The sphere lights the row that was written to, and no row has the colour of cost: none was rendered again.
+	await expect.poll(() => pixels(main, "mantis")).toBeGreaterThan(0);
+	expect(pixels(main, "cost")).toBe(0);
 	const [first] = document.querySelectorAll('[data-ref="log"] tr');
 	expect(first.querySelector('[data-ref="name"]').textContent).toBe("Task 501 checked");
 	expect(["writes", "touched", "rows"].map((name) => first.querySelector(`[data-ref="${name}"]`).textContent)).toEqual([
@@ -92,10 +95,10 @@ test("checking one task is an event of two writes that touch one row", async () 
 	]);
 });
 
-test("a display with walk paints every row red, and the row that was written to", async () => {
+test("a display with walk paints every row in the colour of cost, and the row that was written to", async () => {
 	const [react] = document.querySelectorAll("x-event[walk]");
-	await expect.poll(() => pixels(react, "red")).toBeGreaterThan(500);
-	expect(pixels(react, "yellow")).toBeGreaterThan(0);
+	await expect.poll(() => pixels(react, "cost")).toBeGreaterThan(500);
+	expect(pixels(react, "mantis")).toBeGreaterThan(0);
 	expect(react.querySelector('[data-ref="rows"]').textContent).toBe("1,000");
 });
 
@@ -113,7 +116,7 @@ test("the button of the display checks the next free task, and a thousand added 
 test("the sphere turns while it is on the screen", async () => {
 	const canvas = document.querySelector("x-event.main canvas");
 	canvas.scrollIntoView();
-	await expect.poll(() => pixels(canvas.parentElement, "yellow")).toBeGreaterThan(0);
+	await expect.poll(() => pixels(canvas.parentElement, "mantis")).toBeGreaterThan(0);
 	const before = canvas.toDataURL();
 	await expect.poll(() => canvas.toDataURL()).not.toBe(before);
 });
