@@ -1,6 +1,6 @@
 ---
 name: Mantis
-description: A collider event display for a framework an agent reads whole. Dark only.
+description: A hologram of a list of 1,000 rows, for a framework an agent reads whole. Dark only.
 colors:
   yellow: "oklch(0.9 0.17 100)"
   cyan: "oklch(0.85 0.13 200)"
@@ -33,17 +33,17 @@ components:
 
 # Design System: Mantis
 ## Overview
-**Creative North Star: "The Event Display"**
+**Creative North Star: "The Hologram"**
 
-The page is a collider event display: a near-black vacuum, steel detector rings in concentric section, and thin tracks
-that cross them when the real task list writes to the DOM. Structure stays quiet, so the only bright things on a
-screen are a measurement or the one action. Dark only (`color-scheme: dark`); there is no light theme.
+The page is a dark room with one hologram in it: the task list as a sphere of points, one per row, wound on a thread
+of light and turning slowly. A point lights up when the list writes to its row. Everything else stays quiet, so the
+only bright things on a screen are the hologram, a measurement or the one action. Dark only; there is no light theme.
 
 Controls are mantis-ui, themed through its `--m-*` tokens. This file records only what `site/site.css` sets; the rest
 (control heights, the `--m-space-*` scale, how tabs, alert and checkbox are drawn) is the library's default.
 
 **Key Characteristics:**
-- Flat: depth is two tones and 1px steel lines, never a shadow.
+- Flat everywhere but the hologram: depth is two tones and 1px steel lines; only the sphere glows.
 - Square surfaces, capsule controls.
 - Signal colour only on data and on the primary action.
 - Mono type wherever something is measured or literal, and one movement on the whole page.
@@ -52,16 +52,17 @@ Controls are mantis-ui, themed through its `--m-*` tokens. This file records onl
 One blue-black family (hue 250 to 255) for ground and structure, three signal colours for what crosses it.
 
 - **Signal Yellow** (primary, `yellow`): Mantis itself. The primary button, the Mantis bar in every chart,
-  `bindClass` and `bindAttr` tracks and their labels, link underline on hover, selection, caret.
-- **Track Cyan** (secondary, `cyan`): `bindText` tracks and their labels, and the focus outline.
-- **Deposit Red** (tertiary, `red`): cost. The rows React and Vue render again (hairline tracks at 0.55 opacity),
-  the deposit each write leaves on the calorimeter, and the bars of the other frameworks.
+  `bindClass` and `bindAttr` writes on the sphere and their labels, link underline on hover, selection, caret.
+- **Signal Cyan** (secondary, `cyan`): `bindText` writes (the core of the sphere) and their labels, the focus outline.
+- **Cost Red** (tertiary, `red`): cost. The rows React and Vue render again (every point of their spheres) and the
+  bars of the other frameworks.
+- **Holo Blue** (`holo`, `oklch(0.8 0.1 240)`): the points and the thread of the sphere that nothing wrote to.
 - **Vacuum** (neutral, `vacuum`): page ground, field background, text on yellow.
 - **Chamber** (`chamber`): the one raised tone: card, prompt bar, code blocks, hovered table row.
-- **Steel** (`steel`): borders of controls and of the prompt bar, link underlines, chevrons, the calorimeter face.
-- **Steel Dim** (`steel-dim`): dividers: section rules, table lines, card border, detector rings.
+- **Steel** (`steel`): borders of controls and of the prompt bar, link underlines, chevrons.
+- **Steel Dim** (`steel-dim`): dividers: section rules, table lines, card border.
 - **Haze** (`haze`): running prose, captions, table values, nav links.
-- **Text** (`text`): headings, emphasised values, `bindList` tracks and the vertex.
+- **Text** (`text`): headings, emphasised values and `bindList` writes on the sphere.
 
 **The One Meaning Rule.** A signal colour says one thing: yellow is Mantis, cyan is a text write, red is cost.
 
@@ -72,7 +73,7 @@ One blue-black family (hue 250 to 255) for ground and structure, three signal co
 - **Headline** (700, fluid 1.75 to 2.75rem, 1.08): one per section, balanced, at most 15ch wide.
 - **Title** (1.1875rem, 1.55): the hero lead, at most 34rem wide.
 - **Body** (1.0625rem, 1.55): prose in Haze, at most 46rem wide; `strong`, links and code step up to Text.
-- **Label** (mono, 0.8125rem; 0.75rem for the prompt, track labels, event caption and footer): code, captions, figures.
+- **Label** (mono, 0.8125rem; 0.75rem for the prompt, sphere labels, event caption and footer): code, captions, figures.
 
 **The Mono Is Measurement Rule.** Mono carries what was measured or is literal: code, captions, outputs, numeric table
 cells (right aligned, no wrap). Prose and headings never use it.
@@ -81,10 +82,10 @@ cells (right aligned, no wrap). Prose and headings never use it.
 Each section is a full-width band closed by a 1px Steel Dim rule, padded `section` by `gutter`. One column by default.
 From 62rem it is two columns, 5fr and 9fr: the heading in the first, its proof in the second. The hero is 5fr and 6fr
 and at least one screen tall; the close is 8fr and 5fr. At 40rem and below the prompt bar stacks and the nav keeps its
-name and last two links. From 48rem track labels are pinned on the ring; below, they wrap under it.
+name and last two links. From 48rem the labels are pinned beside the sphere; below, they wrap under it.
 
 ## Elevation & Depth
-No shadows, blurs or gradients. Depth is Chamber on Vacuum plus a 1px line.
+No shadows, blurs or gradients outside the hologram. Depth is Chamber on Vacuum plus a 1px line.
 **The Steel Line Rule.** Steel outlines what can be operated; Steel Dim divides what is read. Lines are 1px.
 
 ## Shapes
@@ -101,11 +102,14 @@ is square (`none`). The prompt bar is the one large rounded container (`prompt`;
 - **Tables:** Steel Dim lines; headers 0.875rem in Haze; values in mono Haze, the winner in bold Text; hover is Chamber.
 - **Bars:** 1.25rem tall, square, value in mono after the bar, length as a share of the longest. Red; Mantis yellow.
 - **Source disclosure:** mono summary row with a two-line Steel chevron, file text in a Chamber block of 0.75rem mono.
-- **Event display:** concentric Steel Dim rings on an 800 unit drawing, tracks curving from the centre to the
-  calorimeter face, red deposits outside it. Past 12 writes the tracks thin to hairlines (a shower).
+- **Sphere:** a canvas. One point per row from the top pole to the bottom, in Holo Blue, joined in row order by a
+  hairline thread; the far half is fainter. A written row is a larger point in the colour of its binding, with a
+  glow and a ring; a write outside the rows lights the core. A line runs from each to its label. The spheres of
+  React and Vue are all Cost Red. Light comes from a soft blue glow behind the sphere and a drop shadow on it.
 
-**The One Movement Rule.** The only animation is the tracks of a new event being drawn from the beamline in the main
-display (450ms), their deposits appearing as they arrive. The other displays stay still. Skipped under reduced motion.
+**The One Movement Rule.** Every sphere turns once in 90 seconds, all at the same angle and only while on screen,
+and the ring of a write opens once when its event arrives (700ms). Nothing else moves. Under reduced motion the
+spheres stand still.
 
 ## Do's and Don'ts
 ### Do:
@@ -113,6 +117,6 @@ display (450ms), their deposits appearing as they arrive. The other displays sta
 - **Do** keep yellow for Mantis and the primary action, and separate with a 1px Steel Dim rule or the Chamber tone.
 
 ### Don't:
-- **Don't** add a light theme, a shadow, a gradient or a second animation.
+- **Don't** add a light theme, a second animation, or a glow or gradient on anything but the sphere.
 - **Don't** use yellow, cyan or red as decoration, or red for anything that is not a cost.
 - **Don't** round a surface that is neither pressed nor typed in.
