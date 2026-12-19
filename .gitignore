@@ -2,3 +2,14 @@
 node_modules/
 dist/
 site/compare/*/package-lock.json
+# impeccable-ignore-start
+.impeccable/config.local.json
+.impeccable/live/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/build/
+.impeccable/**/*.png
+.impeccable/**/*.jpg
+.impeccable/**/*.webp
+# impeccable-ignore-end
