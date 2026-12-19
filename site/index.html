@@ -54,27 +54,7 @@
 				</div>
 				<x-event class="main">
 					<div class="display">
-						<svg viewBox="-400 -400 800 800" aria-hidden="true">
-							<g id="detector">
-								<circle r="384" class="muon" />
-								<circle r="352" />
-								<circle r="300" class="face" />
-								<circle r="270" class="hadron" />
-								<circle r="240" />
-								<circle r="205" class="cells" />
-								<circle r="170" />
-								<circle r="135" />
-								<circle r="100" />
-								<circle r="65" />
-								<circle r="26" class="pipe" />
-							</g>
-							<path data-ref="walked" class="walked" d="" />
-							<path data-ref="node" class="node" d="" />
-							<path data-ref="attr" class="attr" d="" />
-							<path data-ref="text" class="text" d="" />
-							<path data-ref="deposit" class="deposit" d="" />
-							<circle r="5" class="vertex" />
-						</svg>
+						<canvas data-ref="sphere" aria-hidden="true"></canvas>
 						<ol data-ref="labels"></ol>
 						<template data-ref="label">
 							<li><code data-ref="binding"></code> <span data-ref="count"></span></li>
@@ -86,30 +66,14 @@
 				</x-event>
 				<div class="others">
 					<x-event walk>
-						<svg viewBox="-400 -400 800 800" aria-hidden="true">
-							<use href="#detector" />
-							<path data-ref="walked" class="walked" d="" />
-							<path data-ref="node" class="node" d="" />
-							<path data-ref="attr" class="attr" d="" />
-							<path data-ref="text" class="text" d="" />
-							<path data-ref="deposit" class="deposit" d="" />
-							<circle r="5" class="vertex" />
-						</svg>
+						<canvas data-ref="sphere" aria-hidden="true"></canvas>
 						<div>
 							<p><strong>React</strong> renders all <output data-ref="rows">0</output> rows again.</p>
 							<p class="measured">One check in 1,000: 10.4&nbsp;ms</p>
 						</div>
 					</x-event>
 					<x-event walk>
-						<svg viewBox="-400 -400 800 800" aria-hidden="true">
-							<use href="#detector" />
-							<path data-ref="walked" class="walked" d="" />
-							<path data-ref="node" class="node" d="" />
-							<path data-ref="attr" class="attr" d="" />
-							<path data-ref="text" class="text" d="" />
-							<path data-ref="deposit" class="deposit" d="" />
-							<circle r="5" class="vertex" />
-						</svg>
+						<canvas data-ref="sphere" aria-hidden="true"></canvas>
 						<div>
 							<p><strong>Vue</strong> renders all <output data-ref="rows">0</output> rows again.</p>
 							<p class="measured">One check in 1,000: 9.2&nbsp;ms</p>
@@ -123,8 +87,9 @@
 				<div class="flow">
 					<div class="m-prose">
 						<p>
-							The display reads this list, the Mantis version that was measured, with a
-							<code>MutationObserver</code>: every track is a write the list made to the DOM. Check one task
+							The sphere reads this list, the Mantis version that was measured, with a
+							<code>MutationObserver</code>: every point is a row, and a point lights up when the list writes to
+							its row. Check one task
 							and two things move, in one row: its class and the counter. React and Vue render every row of the
 							list again to find those two. Add a thousand and a thousand rows land: when everything changes,
 							everything is written, and no framework gets around that.
@@ -680,7 +645,7 @@
 						</div>
 					</div>
 				</div>
-				<svg class="rest" viewBox="-400 -400 800 800" aria-hidden="true"><use href="#detector" /></svg>
+				<x-event class="rest"><canvas data-ref="sphere" aria-hidden="true"></canvas></x-event>
 			</section>
 		</main>
 

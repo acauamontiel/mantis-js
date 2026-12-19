@@ -1,5 +1,5 @@
-/* The landing page: a collider event display. mantis-ui draws the controls; this sheet themes it through its
-   tokens, lays the page out and draws the detector. It is outside a layer, so it wins over the library's. */
+/* The landing page: a hologram of the task list in a dark room. mantis-ui draws the controls; this sheet themes
+   it through its tokens and lays the page out. It is outside a layer, so it wins over the library's. */
 @font-face {
 	font-family: Overpass;
 	font-weight: 100 900;
@@ -17,7 +17,7 @@
 :root {
 	color-scheme: dark;
 
-	/* The vacuum, the steel of the detector, and what crosses it: two kinds of track and the energy they leave. */
+	/* The dark of the room, the steel of its lines, and the lights: two kinds of write, and red for what costs. */
 	--vacuum: oklch(0.14 0.02 255);
 	--chamber: oklch(0.18 0.028 255);
 	--steel: oklch(0.5 0.06 250);
@@ -249,7 +249,7 @@ a {
 	}
 }
 
-/* The page. Every section is a layer of the detector: its heading in the first column, its proof in the second. */
+/* The page. Every section has its heading in the first column and its proof in the second. */
 section {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -358,113 +358,30 @@ section {
 	}
 }
 
-/* The display. Lengths in the drawing are in its own units, 800 across: --line is a hairline at each size. */
+/* The sphere: a canvas the size of its box. --holo is the colour of a point that nothing wrote to. */
 :where(x-event) {
 	display: block;
-	--line: 1.2;
+	--holo: oklch(0.8 0.1 240);
 
-	svg {
+	canvas {
 		display: block;
 		inline-size: 100%;
-		block-size: auto;
-		overflow: visible;
-		fill: none;
+		aspect-ratio: 1;
+		filter: drop-shadow(0 0 0.375rem oklch(0.7 0.14 250 / 0.55));
 	}
 
-	path {
-		stroke-linecap: round;
+	&[walk] canvas {
+		filter: drop-shadow(0 0 0.5rem oklch(0.64 0.22 25 / 0.8));
 	}
-}
-
-:where(#detector) {
-	circle {
-		stroke: var(--steel-dim);
-		stroke-width: var(--line);
-	}
-
-	.muon {
-		stroke-width: 9;
-		stroke-dasharray: 134 16.8;
-	}
-
-	.face {
-		stroke: var(--steel);
-		stroke-width: calc(var(--line) * 1.6);
-	}
-
-	.hadron {
-		stroke-width: 24;
-		stroke-dasharray: 64 6.69;
-	}
-
-	.cells {
-		stroke-width: 10;
-		stroke-dasharray: 31 4.78;
-	}
-
-	.pipe {
-		fill: var(--chamber);
-		stroke: var(--steel);
-	}
-}
-
-.walked {
-	stroke: var(--red);
-	stroke-width: calc(var(--line) * 0.8);
-	opacity: 0.55;
-}
-
-.attr,
-.text,
-.node {
-	stroke-width: calc(var(--line) * 2.6);
-}
-
-.attr {
-	stroke: var(--yellow);
-}
-
-.text {
-	stroke: var(--cyan);
-}
-
-.node {
-	stroke: var(--m-text);
-}
-
-.deposit {
-	stroke: var(--red);
-	stroke-width: 26;
-	stroke-linecap: butt;
-}
-
-:where(.is-shower) {
-	.attr,
-	.text,
-	.node {
-		stroke-width: var(--line);
-	}
-
-	/* A thousand tracks: dense at the beamline, apart at the calorimeter, and the one text write on top. */
-	.node {
-		stroke-width: calc(var(--line) * 0.6);
-		opacity: 0.4;
-	}
-
-	.deposit {
-		stroke-width: 4;
-	}
-}
-
-.vertex {
-	fill: var(--m-text);
 }
 
 :where(.display) {
 	position: relative;
-	/* The whole ring, its caption and its button stay in one screen. */
+	/* The whole sphere, its caption and its button stay in one screen. */
 	max-inline-size: min(44rem, 100svh - 19rem);
 	margin-inline: auto;
+	/* The light of the hologram, behind it. */
+	background: radial-gradient(closest-side, oklch(0.45 0.14 255 / 0.4), transparent);
 
 	> ol {
 		display: flex;
@@ -499,7 +416,7 @@ section {
 	}
 }
 
-/* Where there is room, each label is pinned to the place of its tracks on the calorimeter. */
+/* Where there is room, each label is pinned beside the sphere, and the canvas draws a line to it. */
 @media (min-width: 48rem) {
 	.display > ol {
 		position: absolute;
@@ -512,8 +429,6 @@ section {
 		position: absolute;
 		inset-inline-start: var(--x);
 		inset-block-start: var(--y);
-		padding: 0.125rem 0.5rem;
-		background: var(--vacuum);
 		translate: 0 -50%;
 
 		&.is-end {
@@ -545,7 +460,7 @@ section {
 	}
 }
 
-/* The same event in the other two: every row they render again is a red track. */
+/* The same event in the other two: every row they render again is a red point. */
 :where(.others) {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -556,7 +471,6 @@ section {
 		grid-template-columns: 8.5rem minmax(0, 1fr);
 		align-items: center;
 		gap: var(--m-space-3);
-		--line: 5;
 	}
 
 	p {
@@ -580,11 +494,6 @@ section {
 
 	output {
 		color: var(--m-text);
-	}
-
-	/* A thousand tracks stay tracks at this size. */
-	.walked {
-		stroke-width: 1.6;
 	}
 }
 
@@ -723,8 +632,7 @@ x-chamber {
 	}
 }
 
-/* Bars: energy left in the calorimeter. Each is as long as its share of the longest; the one of Mantis is the
-   colour of its tracks. */
+/* Bars: each is as long as its share of the longest, red for what costs; the one of Mantis is yellow. */
 figure {
 	margin-inline: 0;
 }
@@ -775,7 +683,7 @@ figcaption {
 	}
 }
 
-/* The close: the detector at rest, waiting for the next event. */
+/* The close: the sphere once more, with the visitor's last event. */
 .close {
 	align-items: center;
 	border-block-end: 0;
@@ -790,13 +698,8 @@ figcaption {
 }
 
 .rest {
-	--line: 2.4;
-
-	display: block;
 	inline-size: min(100%, 24rem);
-	block-size: auto;
 	margin-inline: auto;
-	fill: none;
 }
 
 @media (min-width: 62rem) {

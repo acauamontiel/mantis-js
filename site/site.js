@@ -1,4 +1,4 @@
-// The landing page: the task list that is measured, the event display that records what it writes to the DOM,
+// The landing page: the task list that is measured, the sphere that shows what it writes to the DOM,
 // the prompt to copy, the tabs of mantis-ui and the sources of the three versions.
 import "mantis-ui/tabs/tabs.js";
 import "./compare/mantis/tasks.js";
@@ -42,28 +42,29 @@ const describe = ({ type, target }) => {
 	);
 };
 
-// The writes in a batch of mutation records, counted by the binding that makes them.
-const count = (records) => {
-	const writes = { class: 0, attr: 0, text: 0, node: 0 };
+// What a batch of mutation records did to the list: the writes by the binding that makes them, each with the
+// places of the rows it wrote to, and how many rows were written to, added or removed.
+const read = (records, list) => {
+	const place = new Map([...list.children].map((row, index) => [row, index]));
+	const writes = { class: [], attr: [], text: [], node: [] };
+	const touched = new Set();
+	const add = (kind, row) => {
+		writes[kind].push(place.get(row) ?? -1);
+		if (row) touched.add(row);
+	};
 	for (const { type, target, attributeName, addedNodes, removedNodes } of records) {
-		if (type === "attributes") writes[attributeName === "class" ? "class" : "attr"]++;
-		else if (target.localName === "ul") writes.node += addedNodes.length + removedNodes.length;
-		else writes.text++;
+		if (target === list) for (const node of [...addedNodes, ...removedNodes]) add("node", node);
+		else {
+			const kind = type === "attributes" ? (attributeName === "class" ? "class" : "attr") : "text";
+			add(kind, (target.closest ? target : target.parentElement)?.closest("li") ?? null);
+		}
 	}
-	return Object.entries(writes)
-		.filter(([, value]) => value)
-		.map(([kind, value]) => ({ kind, count: value }));
-};
-
-// The rows of the list that a batch of mutation records wrote to, added or removed.
-const touched = (records) => {
-	const rows = new Set();
-	for (const { target, addedNodes, removedNodes } of records) {
-		if (target.localName === "ul") for (const node of [...addedNodes, ...removedNodes]) rows.add(node);
-		else rows.add((target.closest ? target : target.parentElement)?.closest("li") ?? null);
-	}
-	rows.delete(null);
-	return rows.size;
+	return {
+		touched: touched.size,
+		writes: Object.entries(writes)
+			.filter(([, rows]) => rows.length)
+			.map(([kind, rows]) => ({ kind, count: rows.length, rows: rows.filter((row) => row >= 0) })),
+	};
 };
 
 // x-chamber: records what its task list writes to the DOM. Each batch of writes becomes an event in the store,
@@ -71,7 +72,8 @@ const touched = (records) => {
 class XChamber extends Component {
 	connect() {
 		const tasks = ref(this, "tasks", HTMLElement);
-		const rows = () => tasks.querySelectorAll("li").length;
+		const list = tasks.querySelector("ul");
+		const rows = () => list.children.length;
 		let started = 0;
 		let before = 0;
 		let name = "";
@@ -83,14 +85,16 @@ class XChamber extends Component {
 				name = describe(event) || name;
 			};
 			observer = new MutationObserver((records) => {
+				// The clock stops before the records are read: reading them is not the list's work.
+				const ms = Math.round((performance.now() - started) * 10) / 10;
 				const entry = {
 					id: ++serial,
 					name: name || "A change",
-					writes: count(records),
-					touched: touched(records),
+					...read(records, list),
 					// The rows the event had to deal with: those before it or those after it, whichever are more.
 					rows: Math.max(before, rows()),
-					ms: Math.round((performance.now() - started) * 10) / 10,
+					size: rows(),
+					ms,
 				};
 				events.set([entry, ...events.get()].slice(0, 5));
 			});
@@ -149,25 +153,111 @@ class XChamber extends Component {
 }
 customElements.define("x-chamber", XChamber);
 
-// The geometry of the display: the beamline is at 0 0 and the calorimeter starts at FACE.
-const FACE = 300;
-const BASE = { class: -1.05, attr: -0.2, text: 0.9, node: 2.1 };
-const at = (radius, angle) => `${Math.round(radius * Math.cos(angle))} ${Math.round(radius * Math.sin(angle))}`;
-// A few writes fan around the place of their kind; many go all the way round.
-const angles = (kind, total) =>
-	Array.from({ length: Math.min(total, 1000) }, (_, index) =>
-		total > 12 ? BASE[kind] + index * 2.39996 : BASE[kind] + (index - (total - 1) / 2) * 0.16,
-	);
-const track = (angle, index, reach = FACE) =>
-	`M0 0Q${at(reach * 0.55, angle + (index % 2 ? 0.5 : -0.5))} ${at(reach, angle)}`;
-// Every track has the same length, a little under this: a dash this long draws one from its start.
-const LENGTH = 316;
-const deposit = (angle, index, many) =>
-	`M${at(FACE + 12, angle)}L${at(FACE + (many ? 24 + (index % 4) * 8 : 58), angle)}`;
+// The sphere: a row of the list is a point, and the points wind from one pole to the other in the order of
+// the rows. It turns once in 90 seconds, and every sphere on the page is at the same angle.
+const TILT = 0.42;
+const TURN = (Math.PI * 2) / 90000;
+const START = 1.15 - ((500 * 2.39996) % (Math.PI * 2));
+// Where the label of each kind of write is pinned, as shares of the display.
+const ANCHOR = { class: [0.8, 0.3], attr: [0.8, 0.72], text: [0.2, 0.1], node: [0.2, 0.9] };
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const spheres = new Map();
+const sphere = (size) => {
+	if (!spheres.has(size)) {
+		const points = new Float32Array(size * 3);
+		for (let index = 0; index < size; index++) {
+			// The first row is at the top.
+			const y = (2 * (index + 0.5)) / size - 1;
+			const radius = Math.sqrt(1 - y * y);
+			points.set([radius * Math.cos(index * 2.39996), y, radius * Math.sin(index * 2.39996)], index * 3);
+		}
+		spheres.set(size, points);
+	}
+	return spheres.get(size);
+};
 
-// x-event: draws the last event of the store. Each write is a track from the beamline to the calorimeter and a
-// deposit on it. With the walk attribute it also draws a track for every row in the list, the rows a framework
-// that renders the whole list renders again. The labels, the caption and the fire button are optional.
+// Draws the sphere of an event on a canvas: the thread and the points, the rows that were written to lit in
+// the colour of their binding, and the counter at the centre. With all, every row is red: rendered again.
+const draw = (context, { event, colors, all, labels, age }) => {
+	const { width, height } = context.canvas;
+	const radius = width * (labels ? 0.32 : 0.42);
+	// A point keeps a size that shows on a small sphere.
+	const unit = Math.max(width / 600, Math.min(devicePixelRatio, 2) * 0.55);
+	const angle = START + (still.matches ? 0 : performance.now() * TURN);
+	const size = event?.size ?? 0;
+	const points = sphere(size);
+	const flat = new Float32Array(size * 3);
+	for (let index = 0; index < size; index++) {
+		const x = points[index * 3] * Math.cos(angle) - points[index * 3 + 2] * Math.sin(angle);
+		const far = points[index * 3] * Math.sin(angle) + points[index * 3 + 2] * Math.cos(angle);
+		const y = points[index * 3 + 1] * Math.cos(TILT) - far * Math.sin(TILT);
+		const z = points[index * 3 + 1] * Math.sin(TILT) + far * Math.cos(TILT);
+		const scale = 3.4 / (3.4 - z);
+		flat.set([width / 2 + x * radius * scale, height / 2 + y * radius * scale, z], index * 3);
+	}
+	const dot = (index, reach) => {
+		context.moveTo(flat[index * 3] + reach, flat[index * 3 + 1]);
+		context.arc(flat[index * 3], flat[index * 3 + 1], reach, 0, Math.PI * 2);
+	};
+	context.clearRect(0, 0, width, height);
+	context.lineWidth = unit * 0.6;
+	// The thread and the points, the far half first and fainter.
+	for (const near of [false, true]) {
+		context.beginPath();
+		for (let index = 1; index < size; index++)
+			if (flat[index * 3 + 2] + flat[index * 3 - 1] > 0 === near) {
+				context.moveTo(flat[index * 3 - 3], flat[index * 3 - 2]);
+				context.lineTo(flat[index * 3], flat[index * 3 + 1]);
+			}
+		context.strokeStyle = all ? colors.red : colors.holo;
+		context.globalAlpha = near ? 0.4 : 0.12;
+		context.stroke();
+		context.beginPath();
+		for (let index = 0; index < size; index++)
+			if (flat[index * 3 + 2] > 0 === near) dot(index, unit * (all ? 2.4 : 1.3) * (1.2 + flat[index * 3 + 2]) * 0.8);
+		context.fillStyle = all ? colors.red : colors.holo;
+		context.globalAlpha = near ? 0.95 : 0.35;
+		context.fill();
+	}
+	context.globalAlpha = 1;
+	// The writes: a row that was written to, or the counter at the centre when the write is in no row.
+	const pulse = Math.min(age / 700, 1);
+	for (const { kind, rows } of event?.writes ?? []) {
+		const color = colors[kind];
+		const few = rows.length <= 12;
+		const [first] = rows;
+		const from = first === undefined ? [width / 2, height / 2] : [flat[first * 3], flat[first * 3 + 1]];
+		context.fillStyle = color;
+		context.strokeStyle = color;
+		context.shadowColor = color;
+		context.shadowBlur = few ? unit * 18 : 0;
+		context.beginPath();
+		if (first === undefined) context.arc(from[0], from[1], unit * 7, 0, Math.PI * 2);
+		for (const row of rows) dot(row, unit * (few ? 6 : 2.2));
+		context.fill();
+		context.shadowBlur = 0;
+		context.lineWidth = unit * 1.2;
+		if (few) {
+			// The ring of a write opens once, when its event arrives.
+			context.globalAlpha = 0.7;
+			context.beginPath();
+			for (const row of rows) dot(row, unit * (6 + 9 * pulse));
+			context.stroke();
+			context.globalAlpha = 1;
+		}
+		if (labels) {
+			const [x, y] = ANCHOR[kind];
+			context.beginPath();
+			context.moveTo(from[0], from[1]);
+			context.lineTo((x < 0.5 ? x + 0.07 : x - 0.07) * width, y * height);
+			context.lineTo((x < 0.5 ? x + 0.01 : x - 0.01) * width, y * height);
+			context.stroke();
+		}
+	}
+};
+
+// x-event: draws the last event of the store as a sphere. With the walk attribute every row is red, the rows a
+// framework that renders the whole list renders again. The labels, the caption and the fire button are optional.
 class XEvent extends Component {
 	static observedAttributes = ["walk"];
 
@@ -175,27 +265,57 @@ class XEvent extends Component {
 		const walk = this.attribute("walk");
 		const writes = computed(() => last.get()?.writes ?? []);
 		const total = computed(() => writes.get().reduce((sum, write) => sum + write.count, 0));
-		const many = computed(() => total.get() > 12);
-		const of = (kinds) => writes.get().filter((write) => kinds.includes(write.kind));
-		const path = (name, kinds, draw) =>
-			bindAttr(ref(this, name, SVGPathElement), "d", () =>
-				of(kinds)
-					.flatMap(({ kind, count: size }) => angles(kind, size).map((angle, index) => draw(angle, index, many.get())))
-					.join(""),
-			);
-		path("attr", ["class", "attr"], (angle, index) => track(angle, index));
-		path("text", ["text"], (angle, index) => track(angle, index));
-		path("node", ["node"], (angle, index) => track(angle, index));
-		path("deposit", ["class", "attr", "text", "node"], deposit);
-		bindAttr(ref(this, "walked", SVGPathElement), "d", () =>
-			walk.get() === null
-				? ""
-				: angles("node", 1000)
-						.slice(0, last.get()?.rows ?? 0)
-						.map((angle, index) => track(angle, index, FACE * 0.86))
-						.join(""),
-		);
-		bindClass(this, "is-shower", () => many.get());
+		const canvas = ref(this, "sphere", HTMLCanvasElement);
+		const context = canvas.getContext("2d");
+		const labels = refs(this, "labels", HTMLOListElement);
+		const wide = matchMedia("(min-width: 48rem)");
+		const style = getComputedStyle(this);
+		const color = (name) => style.getPropertyValue(name).trim();
+		const colors = { holo: color("--holo"), red: color("--red"), class: color("--yellow"), attr: color("--yellow") };
+		Object.assign(colors, { text: color("--cyan"), node: color("--m-text") });
+		let frame = 0;
+		let seen = false;
+		let stamp = 0;
+		const paint = (now) => {
+			frame = 0;
+			draw(context, {
+				event: last.get(),
+				colors,
+				all: walk.get() !== null,
+				labels: labels.length > 0 && wide.matches,
+				age: still.matches ? 700 : now - stamp,
+			});
+			if (seen && !still.matches) frame = requestAnimationFrame(paint);
+		};
+		const ask = () => {
+			frame ||= requestAnimationFrame(paint);
+		};
+		// The canvas has the pixels of its box, and the sphere turns only while it is on the screen.
+		effect(() => {
+			const sized = new ResizeObserver(() => {
+				const scale = Math.min(devicePixelRatio, 2);
+				canvas.width = canvas.clientWidth * scale;
+				canvas.height = canvas.clientHeight * scale;
+				ask();
+			});
+			const shown = new IntersectionObserver(([entry]) => {
+				seen = entry.isIntersecting;
+				ask();
+			});
+			sized.observe(canvas);
+			shown.observe(canvas);
+			return () => {
+				sized.disconnect();
+				shown.disconnect();
+				cancelAnimationFrame(frame);
+			};
+		});
+		effect(() => {
+			last.get();
+			walk.get();
+			stamp = performance.now();
+			ask();
+		});
 
 		for (const rows of refs(this, "rows", HTMLOutputElement)) bindText(rows, () => number(last.get()?.rows ?? 0));
 		for (const caption of refs(this, "caption", HTMLElement))
@@ -205,17 +325,17 @@ class XEvent extends Component {
 				const rows = `${number(event.touched)} of ${plural(event.rows, "row")} touched`;
 				return `Event ${event.id}: ${event.name}. ${plural(total.get(), "DOM write")}, ${rows}.`;
 			});
-		for (const labels of refs(this, "labels", HTMLOListElement))
+		for (const list of labels)
 			bindList(
-				labels,
+				list,
 				ref(this, "label", HTMLTemplateElement),
 				() => writes.get(),
 				(write) => write.kind,
 				(element, write) => {
-					const angle = BASE[write.get().kind];
-					element.style.setProperty("--x", `${50 + (Math.cos(angle) * (FACE + 84)) / 8}%`);
-					element.style.setProperty("--y", `${50 + (Math.sin(angle) * (FACE + 84)) / 8}%`);
-					bindClass(element, "is-end", () => Math.cos(angle) < 0);
+					const [x, y] = ANCHOR[write.get().kind];
+					element.style.setProperty("--x", `${x * 100}%`);
+					element.style.setProperty("--y", `${y * 100}%`);
+					bindClass(element, "is-end", () => x < 0.5);
 					bindAttr(element, "data-kind", () => write.get().kind);
 					bindText(ref(element, "binding", HTMLElement), () => BINDING[write.get().kind]);
 					bindText(ref(element, "count", HTMLElement), () => plural(write.get().count, "write"));
@@ -223,20 +343,6 @@ class XEvent extends Component {
 			);
 		for (const fire of refs(this, "fire", HTMLButtonElement))
 			bindEvent(fire, "click", () => document.querySelector("x-chamber")?.fire());
-
-		// The one movement of the page: the tracks of a new event are drawn from the beamline, and their deposits
-		// appear when they arrive. A display with walk stays still.
-		const drawn = ["attr", "text", "node"].map((name) => ref(this, name, SVGPathElement));
-		const deposits = ref(this, "deposit", SVGPathElement);
-		effect(() => {
-			if (!last.get() || walk.get() !== null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-			for (const each of drawn)
-				each.animate(
-					{ strokeDasharray: [LENGTH, LENGTH], strokeDashoffset: [LENGTH, 0] },
-					{ duration: 450, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)" },
-				);
-			deposits.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 520 });
-		});
 	}
 }
 customElements.define("x-event", XEvent);
