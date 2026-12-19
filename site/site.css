@@ -25,9 +25,9 @@ h2 {
 }
 
 h1 {
-	max-inline-size: 15ch;
-	font-size: clamp(2.5rem, 1.2rem + 5.2vw, 5rem);
-	line-height: 1.02;
+	max-inline-size: 19ch;
+	font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4rem);
+	line-height: 1.04;
 	letter-spacing: -0.035em;
 }
 
@@ -47,9 +47,9 @@ pre {
 	padding: var(--m-space-2) var(--gutter);
 }
 
-/* The links of the bar sit at its end. */
-:where(.m-navbar) > ul {
-	justify-content: flex-end;
+/* The links of the bar sit at its end, and stay in reach when they do not fit. */
+:where(.m-navbar) > ul > :first-child {
+	margin-inline-start: auto;
 }
 
 /* Every section is a row of the sheet: its heading in the first column, what proves it in the second. */
@@ -215,6 +215,7 @@ x-source {
 	:is(th, td):not(:first-child) {
 		padding-inline: var(--m-space-4) 0;
 		text-align: end;
+		white-space: nowrap;
 	}
 
 	strong {

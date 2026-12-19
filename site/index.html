@@ -3,10 +3,10 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Mantis: a front-end framework small enough to read before every task</title>
+		<title>Mantis: a front-end framework lighter than React and Vue, made for agents</title>
 		<meta
 			name="description"
-			content="Signals, Custom Elements in light DOM and explicit bindings: 13 exports, no build step, no dependency. Measured against React and Vue on the same task list."
+			content="Mantis is a front-end framework of signals, Custom Elements and explicit bindings: 13 exports, no build step, no dependency. Lighter and faster to start than React and Vue on the same task list, and every number can be run again."
 		/>
 		<script type="importmap">
 			{ "imports": { "mantis-js": "../src/index.js", "mantis-ui/": "../node_modules/mantis-ui/src/" } }
@@ -20,10 +20,10 @@
 		<nav class="m-navbar" aria-label="Mantis">
 			<a href="./">Mantis</a>
 			<ul>
-				<li><a href="#written">Versions</a></li>
+				<li><a href="#versus">Compare</a></li>
+				<li><a href="#written">Code</a></li>
 				<li><a href="#numbers">Numbers</a></li>
 				<li><a href="#costs">Costs</a></li>
-				<li><a href="#measured">Method</a></li>
 				<li><a href="https://github.com/acauamontiel/mantis-js">Source</a></li>
 			</ul>
 		</nav>
@@ -31,22 +31,22 @@
 		<main>
 			<section class="hero">
 				<div>
-					<h1>A front-end framework small enough to read before every task.</h1>
+					<h1>Lighter than React and Vue, faster to start, and small enough for an agent to read whole.</h1>
 					<div class="m-prose lead">
 						<p>
-							Mantis is signals, Custom Elements in light DOM and explicit bindings: 13 exports in one file of 397
-							lines, with no build step and no dependency. It is designed to be written and maintained by AI
-							agents. This page compares it with React and Vue on the same task list, and every number can be
-							run again.
+							Mantis is a front-end framework: signals, Custom Elements in light DOM and explicit bindings, in 13
+							exports and one file of 397 lines, with no build step and no dependency. On the same task list it
+							sends the browser 5.7 kB where Vue sends 26.3 and React 68.1. It is designed to be written and
+							maintained by AI agents, and every number on this page can be run again.
 						</p>
 						<p>
-							<a href="../docs/api.md">Read the whole API</a>, 1,915 tokens, or
-							<a href="#written">see the three versions</a>.
+							<a href="#versus">See it against React and Vue</a>, or
+							<a href="../docs/api.md">read the whole API</a> in 1,915 tokens.
 						</p>
 					</div>
 				</div>
 				<article class="m-card">
-					<p>The Mantis version that is measured below, running here in the markup of mantis-ui.</p>
+					<p>The Mantis version that is measured below, running here. Add a thousand tasks, then check one.</p>
 					<x-tasks>
 						<form data-ref="form">
 							<label class="m-field">
@@ -71,6 +71,80 @@
 						<button class="m-button" data-ref="clear" type="button">Clear completed</button>
 					</x-tasks>
 				</article>
+			</section>
+
+			<section id="versus">
+				<h2>Mantis against React and Vue</h2>
+				<div class="flow">
+					<table class="m-table">
+						<caption>The same task list in the three, measured on 2026-12-19</caption>
+						<thead>
+							<tr>
+								<td></td>
+								<th scope="col">Mantis</th>
+								<th scope="col">React</th>
+								<th scope="col">Vue</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row">Downloaded, gzip</th>
+								<td><strong>5.7 kB</strong></td>
+								<td>68.1 kB</td>
+								<td>26.3 kB</td>
+							</tr>
+							<tr>
+								<th scope="row">Script time until the list is ready</th>
+								<td><strong>1.3 ms</strong></td>
+								<td>16.6 ms</td>
+								<td>4.7 ms</td>
+							</tr>
+							<tr>
+								<th scope="row">Checking one task among 1,000</th>
+								<td><strong>3.5 ms</strong></td>
+								<td>10.4 ms</td>
+								<td>9.2 ms</td>
+							</tr>
+							<tr>
+								<th scope="row">Packages installed</th>
+								<td><strong>0</strong></td>
+								<td>46</td>
+								<td>62</td>
+							</tr>
+							<tr>
+								<th scope="row">Build step</th>
+								<td><strong>none</strong></td>
+								<td>Vite</td>
+								<td>Vite</td>
+							</tr>
+							<tr>
+								<th scope="row">Exports to know</th>
+								<td><strong>13</strong></td>
+								<td>61</td>
+								<td>172</td>
+							</tr>
+							<tr>
+								<th scope="row">The framework's source, in tokens</th>
+								<td><strong>3,099</strong></td>
+								<td>151,480</td>
+								<td>112,235</td>
+							</tr>
+							<tr>
+								<th scope="row">Tokens to write the task list</th>
+								<td>969</td>
+								<td>819</td>
+								<td><strong>624</strong></td>
+							</tr>
+						</tbody>
+					</table>
+					<div class="m-prose">
+						<p>
+							Mantis is ahead where a page starts, where one thing changes, and in what a project and an agent
+							have to carry. It is level where a whole list changes at once, and it takes more tokens to write.
+							The sections below show each number, and <a href="#measured">how it was measured</a>.
+						</p>
+					</div>
+				</div>
 			</section>
 
 			<section id="written">
@@ -379,12 +453,6 @@
 							found and what to change:
 						</p>
 						<pre><code>[mantis] ref("title") in X-TASKS: expected 1 element with data-ref="title", found 0. Add the attribute, or use refs() for zero or many.</code></pre>
-						<p>
-							The component library works the same way. The tabs of this page are three buttons and three
-							panels marked with <code>data-ref</code>, 91 tokens; the element writes the roles, the ids and
-							the ARIA references that took 240 tokens by hand. A test runs the library's page check on this
-							page, as a type checker for its markup.
-						</p>
 						<p>
 							The framework is verified the same way it asks to be used. One command lints, runs every test in a
 							real browser and holds the size under 3,000 bytes. It takes under three seconds and answers in
