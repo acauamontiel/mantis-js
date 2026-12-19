@@ -303,11 +303,13 @@ export function ref(root, name, Type) {
 	return found[0];
 }
 
-// Bindings: each one is an effect that keeps one piece of the DOM equal to what a function returns.
+// Bindings: each one is an effect that keeps one piece of the DOM equal to what a function returns. A write that
+// would change nothing is skipped: it still costs the browser a mutation and a layout.
 
 export const bindText = (element, fn) =>
 	effect(() => {
-		element.textContent = fn();
+		const text = fn();
+		if (element.textContent !== text) element.textContent = text;
 	});
 
 // null removes the attribute. Anything else must be a string: false and undefined would become "false" and
@@ -316,8 +318,9 @@ export const bindAttr = (element, name, fn) =>
 	effect(() => {
 		const value = fn();
 		if (value === null) element.removeAttribute(name);
-		else if (typeof value === "string") element.setAttribute(name, value);
-		else fail(`bindAttr("${name}") got ${value}. Return a string, or null to remove the attribute.`);
+		else if (typeof value !== "string")
+			fail(`bindAttr("${name}") got ${value}. Return a string, or null to remove the attribute.`);
+		else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 	});
 
 export const bindClass = (element, name, fn) =>

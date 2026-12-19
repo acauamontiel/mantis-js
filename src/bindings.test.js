@@ -18,6 +18,21 @@ test("bindText keeps textContent equal to what the function returns", () => {
 	expect(output.textContent).toBe("Hello Grace");
 });
 
+test("bindText and bindAttr leave the DOM alone when their value did not change", () => {
+	const task = signal({ title: "Write", done: false });
+	const item = document.createElement("li");
+	bindText(item, () => task.get().title);
+	bindAttr(item, "aria-label", () => `Remove ${task.get().title}`);
+	const observer = new MutationObserver(() => {});
+	observer.observe(item, { attributes: true, childList: true, characterData: true, subtree: true });
+	task.set({ title: "Write", done: true });
+	expect(observer.takeRecords()).toEqual([]);
+	task.set({ title: "Measure", done: true });
+	expect(observer.takeRecords()).toHaveLength(2);
+	expect(item.textContent).toBe("Measure");
+	expect(item.getAttribute("aria-label")).toBe("Remove Measure");
+});
+
 test("bindAttr sets the attribute and removes it when the function returns null", () => {
 	const label = signal("Close");
 	const button = element("<button></button>");
