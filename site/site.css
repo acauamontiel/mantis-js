@@ -1,0 +1,499 @@
+/* The landing page. It follows the look of mantis-ui: one sheet of paper and ink, and one accent for what is chosen. */
+:root {
+	color-scheme: light dark;
+	--surface: light-dark(oklch(0.985 0.004 110), oklch(0.235 0.035 158));
+	--text: light-dark(oklch(0.235 0.035 158), oklch(0.96 0.012 110));
+	--accent: oklch(0.85 0.19 132);
+	--on-accent: oklch(0.235 0.035 158);
+	--tint: color-mix(in oklab, currentColor 9%, transparent);
+	--gutter: clamp(1rem, 5vw, 4rem);
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+	background: var(--surface);
+	color: var(--text);
+	font:
+		1.0625rem / 1.55 system-ui,
+		sans-serif;
+	scrollbar-color: var(--text) var(--surface);
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--text);
+	outline-offset: 2px;
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}
+
+h1,
+h2 {
+	margin: 0;
+	font-weight: 700;
+	text-wrap: balance;
+}
+
+h1 {
+	max-inline-size: 15ch;
+	font-size: clamp(2.5rem, 1.2rem + 5.2vw, 5rem);
+	line-height: 1.02;
+	letter-spacing: -0.035em;
+}
+
+h2 {
+	font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+}
+
+p,
+ul,
+figure,
+table,
+pre {
+	margin-block: 0 1.25rem;
+}
+
+code,
+pre {
+	font-family: var(--mono);
+	font-size: 0.875em;
+}
+
+/* The bar at the top: the name and three links over one line. */
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	padding: 0.75rem var(--gutter);
+	border-block-end: 1px solid;
+
+	nav {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	a {
+		display: grid;
+		place-items: center;
+		min-block-size: 2.5rem;
+		padding-inline: 0.75rem;
+		font-weight: 500;
+		text-decoration: none;
+
+		&:hover {
+			background: var(--tint);
+		}
+	}
+
+	.name {
+		padding-inline: 0;
+		font-weight: 700;
+		font-size: 1.25rem;
+		letter-spacing: -0.02em;
+
+		&:hover {
+			background: none;
+		}
+	}
+}
+
+/* Every section is a row of the sheet: its heading in the first column, what proves it in the second. */
+section {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 2rem clamp(2rem, 6vw, 6rem);
+	padding: clamp(3rem, 8vw, 6.5rem) var(--gutter);
+	border-block-end: 1px solid;
+	scroll-margin-block-start: 1rem;
+
+	> h2 {
+		max-inline-size: 14ch;
+	}
+
+	> div {
+		min-inline-size: 0;
+		max-inline-size: 46rem;
+	}
+
+	> div > :last-child {
+		margin-block-end: 0;
+	}
+}
+
+@media (min-width: 62rem) {
+	section:not(.hero) {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+	}
+
+	.hero {
+		grid-template-columns: minmax(0, 8fr) minmax(0, 6fr);
+		align-items: end;
+	}
+}
+
+.lead {
+	max-inline-size: 38rem;
+	margin-block: 1.75rem;
+	font-size: 1.1875rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+/* A control is a frame of ink with no fill at rest; the accent fills the primary action alone. */
+/* In :where(), so that the task list and the primary action change it with any selector. */
+:where(.action, x-tasks button) {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	min-block-size: 2.5rem;
+	padding: 0 1rem;
+	border: 1px solid;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+
+	&:where(:hover) {
+		background: var(--tint);
+	}
+}
+
+.action.is-primary {
+	border-color: var(--text);
+	background: var(--accent);
+	color: var(--on-accent);
+
+	&:hover {
+		background: color-mix(in oklab, var(--on-accent) 12%, var(--accent));
+	}
+}
+
+/* The task list that runs in the page. Its markup is the measured one, so it is styled by element. */
+.demo {
+	border: 1px solid;
+}
+
+.demo-note {
+	margin: 0;
+	padding: 0.5rem 1rem;
+	border-block-end: 1px solid;
+	font-size: 0.875rem;
+}
+
+x-tasks {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 1rem;
+
+	form {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.25rem 0.5rem;
+		inline-size: 100%;
+	}
+
+	form label {
+		grid-column: 1 / -1;
+		font-weight: 500;
+	}
+
+	input:not([type]) {
+		box-sizing: border-box;
+		min-block-size: 2.5rem;
+		padding: 0 0.75rem;
+		border: 1px solid;
+		border-radius: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+	}
+
+	ul {
+		inline-size: 100%;
+		max-block-size: 13.5rem;
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		list-style: none;
+		scrollbar-width: thin;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.25rem 0.25rem 0.25rem 0;
+		border-block-end: 1px solid;
+	}
+
+	li label {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 0.5rem;
+		min-block-size: 2rem;
+	}
+
+	li.is-done span {
+		text-decoration: line-through;
+	}
+
+	[type="checkbox"] {
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+		margin: 0;
+		accent-color: var(--accent);
+	}
+
+	li button {
+		min-block-size: 2rem;
+		padding-inline: 0.625rem;
+		border-style: none;
+		font-size: 0.875rem;
+		font-weight: 400;
+		text-decoration: underline 1px;
+		text-underline-offset: 0.25em;
+	}
+
+	p {
+		inline-size: 100%;
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	output {
+		font-weight: 700;
+	}
+}
+
+/* Tabs as flaps cut from the sheet: the selected one is open toward its panel, under a strip of the accent. */
+[role="tablist"] {
+	display: flex;
+	gap: 0.25rem;
+	border-block-end: 1px solid;
+}
+
+[role="tab"] {
+	min-block-size: 2.5rem;
+	margin-block-end: -1px;
+	padding: 0.25rem 1rem 0;
+	border: 1px solid transparent;
+	border-block-end: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--tint);
+	}
+
+	&[aria-selected="true"] {
+		border-color: currentColor;
+		background: linear-gradient(var(--accent) 0.25rem, var(--surface) 0);
+	}
+}
+
+[role="tabpanel"] {
+	padding-block-start: 1rem;
+}
+
+.sum {
+	font-weight: 500;
+}
+
+/* A file of a version: its name and its size, and under them its text. */
+x-source {
+	display: block;
+	margin-block-end: 0.5rem;
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-block-size: 2.5rem;
+		padding-inline: 0.75rem;
+		border: 1px solid;
+		font-family: var(--mono);
+		font-size: 0.875rem;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--tint);
+		}
+
+		/* The mark of a disclosure, drawn: it points down when the file is open. */
+		&::before {
+			content: "";
+			inline-size: 0.4375rem;
+			block-size: 0.4375rem;
+			border: solid;
+			border-width: 0 1px 1px 0;
+			rotate: -45deg;
+		}
+
+		> :last-child {
+			margin-inline-start: auto;
+		}
+	}
+
+	[open] > summary::before {
+		rotate: 45deg;
+		translate: 0 -0.125rem;
+	}
+
+	pre {
+		margin: 0;
+		padding: 0.75rem;
+		border: 1px solid;
+		border-block-start: 0;
+		line-height: 1.5;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		tab-size: 2;
+	}
+
+	p {
+		margin: 0;
+		padding: 0.375rem 0.75rem;
+		border: 1px solid;
+		border-block-start: 0;
+		font-size: 0.875rem;
+	}
+}
+
+/* The error the framework throws, quoted. */
+section > div > pre {
+	padding: 0.75rem;
+	border: 1px solid;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* A ledger: a line under every row, none between two columns, digits of one width. */
+table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+
+	caption {
+		padding-block-end: 0.5rem;
+		font-weight: 500;
+		text-align: start;
+	}
+
+	:is(th, td) {
+		padding: 0.5rem 0 0.5rem 1rem;
+		border-block-end: 1px solid;
+		font-weight: 400;
+		text-align: end;
+		vertical-align: baseline;
+	}
+
+	:is(th, td):first-child {
+		padding-inline-start: 0;
+		text-align: start;
+	}
+
+	thead th {
+		font-weight: 500;
+	}
+
+	strong {
+		font-weight: 700;
+	}
+}
+
+/* Bars: each is a frame as long as its share of the longest; the one of Mantis is filled, like a choice that is made. */
+figure {
+	margin-inline: 0;
+	margin-block-end: 2rem;
+}
+
+figcaption {
+	margin-block-end: 0.5rem;
+	font-weight: 500;
+}
+
+.bars {
+	display: grid;
+	gap: 0.375rem;
+	padding: 0;
+	list-style: none;
+	font-variant-numeric: tabular-nums;
+
+	li {
+		display: grid;
+		grid-template-columns: 4rem minmax(0, 1fr);
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		white-space: nowrap;
+
+		&::before {
+			content: "";
+			flex: none;
+			box-sizing: border-box;
+			inline-size: max(3px, var(--part) * (100% - 5.5rem));
+			block-size: 1.5rem;
+			border: 1px solid;
+		}
+	}
+
+	.is-mantis {
+		font-weight: 700;
+	}
+
+	.is-mantis .bar::before {
+		background: var(--accent);
+	}
+}
+
+.plain {
+	padding-inline-start: 1.25rem;
+
+	li + li {
+		margin-block-start: 0.5rem;
+	}
+}
+
+footer {
+	padding: 2rem var(--gutter) 3rem;
+	font-size: 0.9375rem;
+
+	p {
+		max-inline-size: 46rem;
+		margin: 0;
+	}
+}

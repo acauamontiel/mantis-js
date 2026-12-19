@@ -13,8 +13,11 @@ const types = {
 	".html": "text/html",
 	".js": "text/javascript",
 	".json": "application/json",
+	".jsx": "text/plain",
+	".md": "text/plain",
 	".png": "image/png",
 	".svg": "image/svg+xml",
+	".vue": "text/plain",
 };
 
 createServer(async (request, response) => {

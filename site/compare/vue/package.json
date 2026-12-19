@@ -1,0 +1,16 @@
+{
+	"name": "tasks-vue",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build"
+	},
+	"dependencies": {
+		"vue": "3.5.48"
+	},
+	"devDependencies": {
+		"@vitejs/plugin-vue": "6.1.2",
+		"vite": "8.4.4"
+	}
+}

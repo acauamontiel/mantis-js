@@ -54,5 +54,6 @@ back to the agent once. If it still fails, stop and explain.
 - `docs/api.md`: the complete API reference. Read it before writing or changing a component. Its examples
   are executed by a test, so change the code and the reference together.
 - `examples/tabs/`: a complete component with its page and keyboard tests. Copy its shape for a new one.
-- `docs/spec.md`: design rationale and decision record, about 2500 tokens. Open a section only when you need the
+- `site/`: the landing page. `site/compare/README.md` says how to measure again what the page cites.
+- `docs/spec.md`: design rationale and decision record, about 3200 tokens. Open a section only when you need the
   reason behind a rule; day-to-day work does not need it.

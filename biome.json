@@ -9,6 +9,9 @@
 		"ignoreUnknown": true,
 		"includes": ["**", "!**/*.md"]
 	},
+	"html": {
+		"experimentalFullSupportEnabled": true
+	},
 	"formatter": {
 		"indentStyle": "tab",
 		"lineWidth": 120
@@ -42,7 +45,7 @@
 			}
 		},
 		{
-			"includes": ["*.config.js"],
+			"includes": ["**/*.config.js"],
 			"linter": {
 				"rules": {
 					"style": {

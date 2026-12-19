@@ -14,7 +14,9 @@ The recommended setup is Docker. The container has the pinned Node and the three
     docker compose exec dev npm ci
     docker compose exec dev npm run check
 
-The container also serves the demo at http://localhost:8080/examples/tabs/.
+The container also serves the demo at http://localhost:8080/examples/tabs/ and the landing page at
+http://localhost:8080/site/, which compares Mantis with React and Vue on the same task list
+([site/compare](site/compare)).
 Without Docker, the same `npm` commands run directly on the Node version in `.node-version`.
 
 [AGENTS.md](AGENTS.md) has the commands and the rules. [docs/api.md](docs/api.md) is the API reference and
